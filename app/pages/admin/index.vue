@@ -11,6 +11,7 @@ import {
 } from '~~/shared/schemas/game'
 import { normalizeTagName } from '~~/shared/utils/provider-reference'
 import { getApiErrorMessage } from '~~/app/utils/api-error'
+import { getWebsiteFaviconUrl } from '~~/shared/utils/website'
 
 interface SessionResponse {
   loggedIn: boolean
@@ -113,7 +114,24 @@ watch(platform, (value) => {
 
   form.platform = value
   form.externalId = ''
-  form.metadataSource = value
+  form.metadataSource = value === 'website' ? 'manual' : value
+  manualMode.value = value === 'website'
+})
+
+watch(() => form.sourceUrl, (value) => {
+  if (platform.value !== 'website' || !value) return
+  try {
+    const url = new URL(value)
+    form.externalId = url.hostname
+    if (
+      !form.coverImageUrl
+      || form.coverImageUrl.includes('google.com/s2/favicons')
+    ) {
+      form.coverImageUrl = getWebsiteFaviconUrl(value)
+    }
+  } catch {
+    // The URL may still be incomplete while the admin is typing.
+  }
 })
 
 watch(isAdmin, async (value) => {
@@ -159,7 +177,7 @@ async function previewMetadata() {
     })
     Object.assign(form, preview)
     tagsInput.value = preview.tags.join(', ')
-    manualMode.value = false
+    manualMode.value = platform.value === 'website'
   } catch (error) {
     previewError.value = getApiErrorMessage(error, 'Metadata lookup failed.')
     manualMode.value = true
@@ -241,7 +259,7 @@ function resetEditor() {
   igdbQuery.value = ''
   igdbResults.value = []
   tagsInput.value = ''
-  manualMode.value = false
+  manualMode.value = platform.value === 'website'
   Object.assign(form, {
     platform: platform.value,
     externalId: '',
@@ -250,7 +268,9 @@ function resetEditor() {
     sourceUrl: '',
     description: null,
     tags: [],
-    metadataSource: platform.value as MetadataSource,
+    metadataSource: platform.value === 'website'
+      ? 'manual'
+      : platform.value as MetadataSource,
     igdbId: null,
   })
 }
@@ -263,27 +283,39 @@ async function saveGame() {
       .map((tag) => tag.trim())
       .filter(Boolean)
 
+    if (platform.value === 'website') {
+      form.metadataSource = 'manual'
+      form.externalId = new URL(form.sourceUrl).hostname
+      form.coverImageUrl ||= getWebsiteFaviconUrl(form.sourceUrl)
+    }
+
     if (editingGameId.value) {
       const input = updateGameSchema.parse(form)
       await $fetch(`/api/admin/games/${editingGameId.value}`, {
         method: 'PATCH',
         body: input,
       })
-      toast.add({ title: 'Game updated' })
+      toast.add({
+        title: platform.value === 'website' ? 'Website updated' : 'Game updated',
+      })
     } else {
       const input = createGameSchema.parse(form)
       await $fetch('/api/admin/games', {
         method: 'POST',
         body: input,
       })
-      toast.add({ title: 'Game added' })
+      toast.add({
+        title: platform.value === 'website' ? 'Website added' : 'Game added',
+      })
     }
 
     resetEditor()
     await refreshGames()
   } catch (error) {
     toast.add({
-      title: 'The game could not be saved',
+      title: platform.value === 'website'
+        ? 'The website could not be saved'
+        : 'The game could not be saved',
       description: getApiErrorMessage(error),
       color: 'error',
     })
@@ -293,7 +325,8 @@ async function saveGame() {
 }
 
 async function removeGame(game: Game) {
-  if (!window.confirm(`Delete “${game.title}” from the library?`)) {
+  const entryType = game.platform === 'website' ? 'website' : 'game'
+  if (!window.confirm(`Delete this ${entryType}, “${game.title}”, from the library?`)) {
     return
   }
 
@@ -302,11 +335,15 @@ async function removeGame(game: Game) {
     if (editingGameId.value === game.id) {
       resetEditor()
     }
-    toast.add({ title: 'Game deleted' })
+    toast.add({
+      title: game.platform === 'website' ? 'Website deleted' : 'Game deleted',
+    })
     await refreshGames()
   } catch (error) {
     toast.add({
-      title: 'The game could not be deleted',
+      title: game.platform === 'website'
+        ? 'The website could not be deleted'
+        : 'The game could not be deleted',
       description: getApiErrorMessage(error),
       color: 'error',
     })
@@ -320,7 +357,7 @@ async function removeGame(game: Game) {
       <div>
         <p class="eyebrow">Private area</p>
         <h1>Library admin</h1>
-        <p>Add games, refine their metadata, and keep the collection tidy.</p>
+        <p>Add games or websites and keep the collection tidy.</p>
       </div>
       <UButton
         v-if="isAdmin"
@@ -377,7 +414,13 @@ async function removeGame(game: Game) {
           <div class="panel-heading">
             <div>
               <p class="eyebrow">Step 1</p>
-              <h2>{{ editingGameId ? 'Edit game' : 'Add a game' }}</h2>
+              <h2>
+                {{ editingGameId
+                  ? 'Edit entry'
+                  : platform === 'website'
+                    ? 'Add a website'
+                    : 'Add a game' }}
+              </h2>
             </div>
             <UButton
               v-if="editingGameId"
@@ -392,23 +435,33 @@ async function removeGame(game: Game) {
 
           <div class="editor-platforms" role="group" aria-label="Platform">
             <button
-              v-for="value in (['steam', 'roblox'] as GamePlatform[])"
+              v-for="
+                value in (['steam', 'roblox', 'website'] as GamePlatform[])
+              "
               :key="value"
               type="button"
               :class="{ active: platform === value }"
               :disabled="Boolean(editingGameId)"
               @click="platform = value"
             >
-              <UIcon
-                v-if="value === 'steam'"
-                name="i-simple-icons-steam"
+              <UIcon v-if="value === 'steam'" name="i-simple-icons-steam" />
+              <span
+                v-else-if="value === 'roblox'"
+                class="roblox-mark roblox-mark-small"
               />
-              <span v-else class="roblox-mark roblox-mark-small" />
-              {{ value === 'steam' ? 'Steam' : 'Roblox' }}
+              <UIcon v-else name="i-lucide-globe-2" />
+              {{ value === 'steam'
+                ? 'Steam'
+                : value === 'roblox'
+                  ? 'Roblox'
+                  : 'Website' }}
             </button>
           </div>
 
-          <div v-if="!editingGameId" class="metadata-lookup">
+          <div
+            v-if="!editingGameId && platform !== 'website'"
+            class="metadata-lookup"
+          >
             <label class="form-field">
               <span>
                 {{ platform === 'steam' ? 'Steam Store URL or App ID' : 'Roblox game URL or ID' }}
@@ -456,7 +509,7 @@ async function removeGame(game: Game) {
           </div>
 
           <button
-            v-if="!manualMode && !form.title"
+            v-if="!manualMode && !form.title && platform !== 'website'"
             type="button"
             class="manual-toggle"
             @click="enableManualEntry"
@@ -466,8 +519,19 @@ async function removeGame(game: Game) {
           </button>
 
           <div v-if="manualMode || form.title" class="game-editor">
-            <div v-if="form.coverImageUrl" class="preview-cover">
+            <div
+              v-if="form.coverImageUrl"
+              class="preview-cover"
+              :class="{ 'website-preview-cover': platform === 'website' }"
+            >
+              <LibraryWebsiteFavicon
+                v-if="platform === 'website'"
+                :url="form.sourceUrl"
+                :title="form.title || 'Website preview'"
+                :favicon-url="form.coverImageUrl"
+              />
               <LibraryGameArtwork
+                v-else
                 :src="form.coverImageUrl"
                 :alt="form.title || 'Game preview'"
                 variant="preview"
@@ -477,26 +541,37 @@ async function removeGame(game: Game) {
 
             <div class="form-grid">
               <label v-if="!editingGameId" class="form-field">
-                <span>External ID</span>
-                <input v-model="form.externalId" type="text" inputmode="numeric">
+                <span>{{ platform === 'website' ? 'Website key' : 'External ID' }}</span>
+                <input
+                  v-model="form.externalId"
+                  type="text"
+                  :inputmode="platform === 'website' ? 'url' : 'numeric'"
+                  :readonly="platform === 'website'"
+                >
               </label>
               <label class="form-field form-field-wide">
                 <span>Title</span>
                 <input v-model="form.title" type="text" maxlength="180">
               </label>
               <label class="form-field form-field-wide">
-                <span>Cover image URL</span>
+                <span>{{ platform === 'website' ? 'Favicon URL' : 'Cover image URL' }}</span>
                 <input v-model="form.coverImageUrl" type="url">
               </label>
               <label class="form-field form-field-wide">
-                <span>Original game URL</span>
+                <span>{{ platform === 'website' ? 'Website URL' : 'Original game URL' }}</span>
                 <input v-model="form.sourceUrl" type="url">
               </label>
-              <label class="form-field form-field-wide">
+              <label
+                v-if="platform !== 'website'"
+                class="form-field form-field-wide"
+              >
                 <span>Optional description</span>
                 <textarea v-model="form.description" rows="5" maxlength="8000" />
               </label>
-              <label class="form-field form-field-wide">
+              <label
+                v-if="platform !== 'website'"
+                class="form-field form-field-wide"
+              >
                 <span>Vordefinierte Tags</span>
                 <div class="preset-tags" role="group" aria-label="Preset tags">
                   <button
@@ -520,7 +595,11 @@ async function removeGame(game: Game) {
                 </div>
               </label>
               <label class="form-field form-field-wide">
-                <span>Eigene Tags (durch Kommas getrennt)</span>
+                <span>
+                  {{ platform === 'website'
+                    ? 'Kategorien (durch Kommas getrennt)'
+                    : 'Eigene Tags (durch Kommas getrennt)' }}
+                </span>
                 <input
                   v-model="tagsInput"
                   type="text"
@@ -531,7 +610,11 @@ async function removeGame(game: Game) {
 
             <div class="editor-footer">
               <p>
-                {{ editingGameId ? 'Updates the existing entry.' : 'The platform and external ID prevent duplicates.' }}
+                {{ platform === 'website'
+                  ? 'Websites are identified by their hostname.'
+                  : editingGameId
+                    ? 'Updates the existing entry.'
+                    : 'The platform and external ID prevent duplicates.' }}
               </p>
               <UButton
                 color="primary"
@@ -545,14 +628,18 @@ async function removeGame(game: Game) {
                 "
                 @click="saveGame"
               >
-                {{ editingGameId ? 'Save changes' : 'Add game' }}
+                {{ editingGameId
+                  ? 'Save changes'
+                  : platform === 'website'
+                    ? 'Add website'
+                    : 'Add game' }}
               </UButton>
             </div>
           </div>
         </section>
 
         <aside class="admin-sidebar">
-          <section class="admin-panel">
+          <section v-if="platform !== 'website'" class="admin-panel">
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Optional</p>
@@ -620,7 +707,14 @@ async function removeGame(game: Game) {
         <div class="panel-heading">
           <div>
             <p class="eyebrow">Library</p>
-            <h2>Existing {{ platform === 'steam' ? 'Steam' : 'Roblox' }} games</h2>
+            <h2>
+              Existing
+              {{ platform === 'steam'
+                ? 'Steam games'
+                : platform === 'roblox'
+                  ? 'Roblox games'
+                  : 'websites' }}
+            </h2>
           </div>
           <span class="manage-count">
             {{ existingGames?.total ?? 0 }} entries
@@ -635,7 +729,14 @@ async function removeGame(game: Game) {
         </div>
         <div v-else-if="existingGames?.items.length" class="manage-list">
           <article v-for="game in existingGames.items" :key="game.id">
+            <LibraryWebsiteFavicon
+              v-if="platform === 'website'"
+              :url="game.sourceUrl"
+              :title="game.title"
+              :favicon-url="game.coverImageUrl"
+            />
             <LibraryGameArtwork
+              v-else
               :src="game.coverImageUrl"
               :alt="`Cover for ${game.title}`"
               variant="thumbnail"
@@ -668,8 +769,12 @@ async function removeGame(game: Game) {
         </div>
         <LibraryEmptyState
           v-else
-          title="No games in this tab"
-          description="Use the editor above to add the first game."
+          :title="platform === 'website' ? 'No websites yet' : 'No games in this tab'"
+          :description="
+            platform === 'website'
+              ? 'Use the editor above to add the first website.'
+              : 'Use the editor above to add the first game.'
+          "
         />
       </section>
     </template>

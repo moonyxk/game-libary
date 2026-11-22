@@ -86,7 +86,8 @@ Do not accidentally describe these as missing bugs in the implementation:
 - Login throttling is process-local, not distributed.
 - Supabase is the only persistence layer; no Docker/PostgreSQL-local mode is
   supported.
-- IGDB enriches existing Steam/Roblox entries; it is not a third platform.
+- IGDB enriches existing Steam/Roblox entries; it is not a platform.
+  Websites are the third `game_platform` value and use manual metadata.
 - The Supabase initial migration must be applied manually.
 - Preset tags are currently a UI constant, while stored/custom tags live in
   Supabase.

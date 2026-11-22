@@ -1,9 +1,9 @@
-import type { GamePlatform } from '../schemas/game'
+import type { MetadataPlatform } from '../schemas/game'
 
 export type RobloxIdType = 'place' | 'universe'
 
 export interface ParsedProviderReference {
-  platform: GamePlatform
+  platform: MetadataPlatform
   id: string
   robloxIdType?: RobloxIdType
 }
@@ -11,7 +11,7 @@ export interface ParsedProviderReference {
 const numericIdPattern = /^\d{1,20}$/
 
 export function parseProviderReference(
-  platform: GamePlatform,
+  platform: MetadataPlatform,
   value: string,
   robloxIdType: RobloxIdType = 'place',
 ): ParsedProviderReference {

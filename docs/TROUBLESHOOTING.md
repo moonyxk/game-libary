@@ -20,7 +20,8 @@ tables/functions.
 Run every file in `supabase/migrations/` in filename order in **Supabase → SQL
 Editor**, then retry. PostgREST may briefly retain schema-cache information
 after schema changes; retry after the project reports the SQL operations as
-complete.
+complete. The `websites` migration must add `website` to `game_platform`; it
+does not create a separate table.
 
 ## `SUPABASE_CREDENTIALS_REQUIRED`
 
@@ -69,7 +70,8 @@ login flow in this project.
 
 The selected `(platform, externalId)` pair already exists. Use the management
 list to edit the existing row. IGDB metadata does not change the provider
-identity, so it cannot be used to create a duplicate Steam/Roblox record.
+identity, so it cannot be used to create a duplicate platform record. Website
+entries use the hostname as their platform identity.
 
 ## Gallery loads but images are broken
 

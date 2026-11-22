@@ -10,7 +10,7 @@ Shared request and response shapes live in `shared/schemas/`.
 ```ts
 interface Game {
   id: string
-  platform: 'steam' | 'roblox'
+  platform: 'steam' | 'roblox' | 'website'
   externalId: string
   title: string
   coverImageUrl: string
@@ -22,22 +22,13 @@ interface Game {
   createdAt: string
   updatedAt: string
 }
-
-interface Website {
-  id: string
-  title: string
-  url: string
-  description: string | null
-  category: string | null
-  faviconUrl: string | null
-  createdAt: string
-  updatedAt: string
-}
 ```
 
-String limits, URL rules, numeric ID rules, and enum values are enforced by the
-Zod schemas. Cover and source URLs must use HTTPS. Game tags allow at most 20
-values of up to 40 characters each.
+String limits, URL rules, provider ID rules, and enum values are enforced by the
+Zod schemas. Cover and source URLs must use HTTPS. Steam and Roblox external IDs
+are numeric; a website uses its hostname as its external ID. Game tags allow at
+most 20 values of up to 40 characters each; website categories use the same tag
+model.
 
 ## Public endpoints
 
@@ -47,7 +38,7 @@ Lists games with filters and offset pagination.
 
 | Query | Type | Default | Rules |
 | --- | --- | --- | --- |
-| `platform` | `steam \| roblox` | omitted | Restricts the result to one platform |
+| `platform` | `steam \| roblox \| website` | omitted | Restricts the result to one platform |
 | `query` | string | omitted | Trimmed; max 120; matches title or description |
 | `tag` | string | omitted | Trimmed; max 40; matched by normalized tag name |
 | `sort` | `newest \| oldest \| title` | `newest` | Title sorting is ascending |
@@ -85,22 +76,6 @@ interface TagCount {
 
 The list is sorted by display name. Counts are generated from `game_tags`, so
 unlinked/orphan tag rows are not exposed.
-
-### `GET /api/websites`
-
-Lists curated websites with title, description, and category search plus offset
-pagination. `sort` is `newest` or `title`, `page` defaults to 1, and `limit`
-defaults to 60 with a maximum of 100.
-
-```ts
-interface PaginatedWebsites {
-  items: Website[]
-  total: number
-  page: number
-  limit: number
-  hasMore: boolean
-}
-```
 
 ## Authentication endpoints
 
@@ -245,16 +220,6 @@ Updates mutable game fields:
 
 Deletes the game. Cascading database foreign keys remove its `game_tags` links.
 Success returns 204 with no body. A missing ID returns 404.
-
-### Website admin endpoints
-
-- `POST /api/admin/websites` creates a website and returns 201.
-- `PATCH /api/admin/websites/:id` updates its title, URL, description, category,
-  and optional custom favicon URL.
-- `DELETE /api/admin/websites/:id` deletes a website.
-
-Website and favicon URLs must use HTTPS. Website URLs are normalized before
-storage and unique; duplicates return 409. Missing update/delete IDs return 404.
 
 ## Failure codes
 

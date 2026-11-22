@@ -89,8 +89,16 @@ async function copyGameLink() {
                 v-if="game.platform === 'steam'"
                 name="i-simple-icons-steam"
               />
-              <span v-else class="roblox-mark roblox-mark-small" />
-              {{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}
+              <span
+                v-else-if="game.platform === 'roblox'"
+                class="roblox-mark roblox-mark-small"
+              />
+              <UIcon v-else name="i-lucide-globe-2" />
+              {{ game.platform === 'steam'
+                ? 'Steam'
+                : game.platform === 'roblox'
+                  ? 'Roblox'
+                  : 'Website' }}
             </span>
             <span aria-hidden="true">·</span>
             <span>Added {{ formattedDate }}</span>
@@ -104,7 +112,7 @@ async function copyGameLink() {
               color="primary"
               icon="i-lucide-arrow-up-right"
             >
-              Open original game
+              {{ game.platform === 'website' ? 'Open website' : 'Open original game' }}
             </UButton>
             <button
               type="button"
@@ -133,7 +141,13 @@ async function copyGameLink() {
           <dl class="detail-facts">
             <div>
               <dt>Platform</dt>
-              <dd>{{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}</dd>
+              <dd>
+                {{ game.platform === 'steam'
+                  ? 'Steam'
+                  : game.platform === 'roblox'
+                    ? 'Roblox'
+                    : 'Website' }}
+              </dd>
             </div>
             <div>
               <dt>Tags</dt>

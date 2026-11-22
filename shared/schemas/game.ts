@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-export const gamePlatformSchema = z.enum(['steam', 'roblox'])
+export const gamePlatformSchema = z.enum(['steam', 'roblox', 'website'])
+export const metadataPlatformSchema = z.enum(['steam', 'roblox'])
 export const metadataSourceSchema = z.enum(['steam', 'roblox', 'igdb', 'manual'])
 
 const httpsUrlSchema = z.url().max(2_048).refine(
@@ -14,14 +15,13 @@ export const tagNameSchema = z
   .min(1, 'A tag cannot be empty.')
   .max(40, 'A tag must contain at most 40 characters.')
 
-export const gameFieldsSchema = z.object({
+const baseGameFieldsSchema = z.object({
   platform: gamePlatformSchema,
   externalId: z
     .string()
     .trim()
     .min(1)
-    .max(64)
-    .regex(/^\d+$/, 'The external ID must be numeric.'),
+    .max(2_048),
   title: z.string().trim().min(1).max(180),
   coverImageUrl: httpsUrlSchema,
   sourceUrl: httpsUrlSchema,
@@ -31,9 +31,57 @@ export const gameFieldsSchema = z.object({
   igdbId: z.string().regex(/^\d+$/).max(64).optional().nullable(),
 })
 
+export const gameFieldsSchema = baseGameFieldsSchema.superRefine(
+  (value, context) => {
+    if (value.platform === 'website') {
+      try {
+        const url = new URL(`https://${value.externalId}`)
+        if (
+          url.hostname !== value.externalId
+          || value.externalId.includes('/')
+          || value.externalId.includes(':')
+        ) {
+          throw new Error('Invalid website key')
+        }
+      } catch {
+        context.addIssue({
+          code: 'custom',
+          path: ['externalId'],
+          message: 'The website key must be a hostname.',
+        })
+      }
+
+      try {
+        if (new URL(value.sourceUrl).hostname !== value.externalId) {
+          context.addIssue({
+            code: 'custom',
+            path: ['externalId'],
+            message: 'The website key must match the source URL hostname.',
+          })
+        }
+      } catch {
+        // The source URL schema already reports malformed URLs.
+      }
+      if (value.metadataSource !== 'manual') {
+        context.addIssue({
+          code: 'custom',
+          path: ['metadataSource'],
+          message: 'Websites use manual metadata.',
+        })
+      }
+    } else if (!/^\d+$/.test(value.externalId)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['externalId'],
+        message: 'The external ID must be numeric.',
+      })
+    }
+  },
+)
+
 export const createGameSchema = gameFieldsSchema
 
-export const updateGameSchema = gameFieldsSchema
+export const updateGameSchema = baseGameFieldsSchema
   .omit({
     platform: true,
     externalId: true,
@@ -55,12 +103,13 @@ export const gameListQuerySchema = z.object({
 })
 
 export const metadataPreviewRequestSchema = z.object({
-  platform: gamePlatformSchema,
+  platform: metadataPlatformSchema,
   reference: z.string().trim().min(1).max(2_048),
   robloxIdType: z.enum(['place', 'universe']).default('place'),
 })
 
 export type GamePlatform = z.infer<typeof gamePlatformSchema>
+export type MetadataPlatform = z.infer<typeof metadataPlatformSchema>
 export type MetadataSource = z.infer<typeof metadataSourceSchema>
 export type CreateGameInput = z.infer<typeof createGameSchema>
 export type UpdateGameInput = z.infer<typeof updateGameSchema>

@@ -6,7 +6,8 @@ const accountOpen = ref(false)
 const showBackToTop = ref(false)
 const recommendedEnabled = useState('showRecommended', () => true)
 
-const activePlatform = computed<'steam' | 'roblox' | null>(() => {
+const activePlatform = computed<'steam' | 'roblox' | 'website' | null>(() => {
+  if (route.path.startsWith('/websites')) return 'website'
   if (route.path !== '/') return null
   return route.query.platform === 'roblox' ? 'roblox' : 'steam'
 })
@@ -197,11 +198,7 @@ onBeforeUnmount(() => {
           <div v-if="accountOpen" id="account-menu" class="account-menu">
             <NuxtLink to="/admin" @click="accountOpen = false">
               <UIcon name="i-lucide-lock-keyhole" />
-              Games admin
-            </NuxtLink>
-            <NuxtLink to="/admin/websites" @click="accountOpen = false">
-              <UIcon name="i-lucide-globe-2" />
-              Websites admin
+              Library admin
             </NuxtLink>
           </div>
         </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PaginatedWebsites } from '~~/shared/schemas/website'
+import type { PaginatedGames } from '~~/shared/schemas/game'
 import {
   getWebsiteHostname,
 } from '~~/shared/utils/website'
@@ -7,14 +7,15 @@ import {
 const search = ref('')
 const searchInput = ref<HTMLInputElement>()
 const query = computed(() => ({
+  platform: 'website' as const,
   query: search.value || undefined,
   sort: 'title',
   page: 1,
   limit: 100,
 }))
 
-const { data, pending, error, refresh } = await useFetch<PaginatedWebsites>(
-  '/api/websites',
+const { data, pending, error, refresh } = await useFetch<PaginatedGames>(
+  '/api/games',
   {
     query,
     watch: [query],
@@ -102,27 +103,27 @@ onBeforeUnmount(() =>
         v-for="(website, index) in websites"
         :key="website.id"
         class="website-row"
-        :href="website.url"
+        :href="website.sourceUrl"
         target="_blank"
         rel="noopener noreferrer"
         :style="{ '--website-index': index }"
       >
         <LibraryWebsiteFavicon
-          :url="website.url"
+          :url="website.sourceUrl"
           :title="website.title"
-          :favicon-url="website.faviconUrl"
+          :favicon-url="website.coverImageUrl"
         />
         <span class="website-row-copy">
           <span class="website-row-title">
             <strong>{{ website.title }}</strong>
-            <small>{{ getWebsiteHostname(website.url) }}</small>
+            <small>{{ getWebsiteHostname(website.sourceUrl) }}</small>
           </span>
           <span v-if="website.description" class="website-description">
             {{ website.description }}
           </span>
         </span>
-        <span v-if="website.category" class="website-category">
-          {{ website.category }}
+        <span v-if="website.tags[0]" class="website-category">
+          {{ website.tags[0].name }}
         </span>
         <UIcon
           name="i-lucide-arrow-up-right"

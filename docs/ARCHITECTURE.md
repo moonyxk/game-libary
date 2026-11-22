@@ -30,11 +30,9 @@ flowchart LR
 
 - `server/database/supabase.ts` owns the singleton server Supabase client.
 - `server/repositories/games.ts` owns all game and tag persistence.
-- `server/repositories/websites.ts` owns website persistence.
 - `server/services/` owns external metadata lookups.
 - `server/api/` adapts H3 requests and errors to the internal services.
 - `shared/schemas/game.ts` is the shared API and domain contract.
-- `shared/schemas/website.ts` is the website API and domain contract.
 
 ## Important request flows
 
@@ -54,15 +52,16 @@ reloads and links preserve the active state.
 
 ### Browse and manage websites
 
-`app/pages/websites/index.vue` loads `GET /api/websites` and renders entries as a
-vertical favicon list. The browser uses a custom favicon URL when supplied,
-otherwise it asks Google's favicon service for the target hostname and falls
-back to the title initial on load failure. Website links open in a new tab.
+`app/pages/websites/index.vue` loads the regular `GET /api/games` endpoint with
+`platform=website` and renders those game-platform rows as a vertical favicon
+list. The browser uses the stored cover URL as the favicon and falls back to the
+title initial on load failure. Website links open in a new tab.
 
-`app/pages/admin/websites.vue` validates the same website schema used by the
-protected create, update, and delete routes before calling
-`server/repositories/websites.ts`. Website URLs are normalized to prevent
-duplicate variants such as URLs differing only by a fragment.
+`app/pages/admin/index.vue` uses the existing game editor with `website` as a
+third platform. The website URL populates its hostname as the external ID and an
+automatic Google favicon URL as the cover image. Website CRUD therefore uses
+the same atomic game/tag repository and protected admin routes as Steam and
+Roblox.
 
 ### Create or edit a game
 
@@ -142,7 +141,7 @@ diagnostics.
 
 | File | Responsibility |
 | --- | --- |
-| `app/layouts/default.vue` | Compact ROMM-inspired site shell, Steam/Roblox navigation, theme switch, and admin link |
+| `app/layouts/default.vue` | Compact ROMM-inspired site shell, Steam/Roblox/Website navigation, theme switch, and admin link |
 | `app/pages/index.vue` | URL-backed dashboard overview, filters, portrait shelves, platform cards, states, and pagination |
 | `app/pages/games/[id].vue` | Artwork-backed public game hero, metadata, actions, states, and SEO |
 | `app/pages/admin/index.vue` | Login, preview, IGDB, preset/custom tags, and CRUD UI using the same visual system |

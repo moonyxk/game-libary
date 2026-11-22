@@ -12,7 +12,13 @@ withDefaults(defineProps<{
 <template>
   <article class="game-card" :class="{ 'game-card-compact': compact }">
     <NuxtLink
-      :to="`/games/${game.id}`"
+      :to="
+        game.platform === 'website'
+          ? game.sourceUrl
+          : `/games/${game.id}`
+      "
+      :target="game.platform === 'website' ? '_blank' : undefined"
+      :rel="game.platform === 'website' ? 'noopener noreferrer' : undefined"
       class="game-card-link"
       :aria-label="`Open ${game.title}`"
     >
@@ -27,8 +33,16 @@ withDefaults(defineProps<{
             v-if="game.platform === 'steam'"
             name="i-simple-icons-steam"
           />
-          <span v-else class="roblox-mark roblox-mark-small" />
-          {{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}
+          <span
+            v-else-if="game.platform === 'roblox'"
+            class="roblox-mark roblox-mark-small"
+          />
+          <UIcon v-else name="i-lucide-globe-2" />
+          {{ game.platform === 'steam'
+            ? 'Steam'
+            : game.platform === 'roblox'
+              ? 'Roblox'
+              : 'Website' }}
         </span>
         <span class="cover-action" aria-hidden="true">
           <UIcon name="i-lucide-arrow-up-right" />
@@ -49,7 +63,11 @@ withDefaults(defineProps<{
           </span>
         </div>
         <p v-if="compact" class="game-card-platform">
-          {{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}
+          {{ game.platform === 'steam'
+            ? 'Steam'
+            : game.platform === 'roblox'
+              ? 'Roblox'
+              : 'Website' }}
         </p>
       </div>
     </NuxtLink>

@@ -36,16 +36,7 @@ erDiagram
     uuid tag_id PK,FK
   }
 
-  WEBSITES {
-    uuid id PK
-    varchar title
-    text url UK
-    varchar description
-    varchar category
-    text favicon_url
-    timestamptz created_at
-    timestamptz updated_at
-  }
+
 ```
 
 ## Enums
@@ -54,6 +45,7 @@ erDiagram
 
 - `steam`
 - `roblox`
+- `website`
 
 `metadata_source` is limited to:
 
@@ -107,7 +99,6 @@ The migration creates:
 - A platform/creation-time index for platform + newest/oldest browsing.
 - A title index for title lookups/order.
 - The database-provided primary-key and normalized-tag uniqueness indexes.
-- The website URL uniqueness constraint plus title and creation-time indexes.
 
 Text search currently uses PostgREST `ilike` over `title` and `description`.
 At larger data volumes, evaluate a trigram or full-text strategy rather than
@@ -138,10 +129,10 @@ only to `service_role`, matching the server-only key used by the application.
 
 ## Row-level security
 
-RLS is enabled on `games`, `tags`, `game_tags`, and `websites`, but no public
-policies are defined. Direct anonymous or publishable-key access is therefore
-denied by default. The Nitro server uses the service-role-capable secret key
-and bypasses RLS only inside the trusted server boundary.
+RLS is enabled on `games`, `tags`, and `game_tags`, but no public policies are
+defined. Direct anonymous or publishable-key access is therefore denied by
+default. The Nitro server uses the service-role-capable secret key and bypasses
+RLS only inside the trusted server boundary.
 
 Never move this database client into Vue/client code. If a future feature uses
 client-side Supabase, create narrow RLS policies and use only the publishable
@@ -153,7 +144,8 @@ Run every migration in filename order once in the target project's Supabase SQL
 Editor:
 
 - `supabase/migrations/20261122000000_initial.sql`
-- `supabase/migrations/20261122010000_websites.sql`
+- `supabase/migrations/20261122010000_websites.sql` (adds `website` to the
+  existing `game_platform` enum)
 
 The migration uses idempotent enum/table/index/function statements where
 appropriate. It is not a substitute for a future ordered migration framework:

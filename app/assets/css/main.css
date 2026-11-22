@@ -5301,79 +5301,23 @@ body,
   margin-inline: auto;
 }
 
-.admin-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.website-editor-panel {
-  max-width: 940px;
-  width: 100%;
-  margin-inline: auto;
-}
-
-.website-editor-form {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.website-editor-preview {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px;
-  border: 1px dashed var(--library-border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--library-surface-soft) 55%, transparent);
-}
-
-.website-editor-preview > div {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.website-editor-preview strong {
-  overflow: hidden;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.website-editor-preview small {
-  color: var(--library-muted);
-  font-size: 10.5px;
-}
-
-.website-preview-placeholder {
+.website-preview-cover {
   display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  border: 1px dashed var(--library-border);
+  background: var(--library-surface-soft);
+}
+
+.website-preview-cover .website-favicon {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+}
+
+.website-preview-cover .website-favicon img {
   width: 48px;
   height: 48px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid var(--library-border);
-  border-radius: 14px;
-  color: var(--library-muted);
-}
-
-.website-preview-placeholder .icon {
-  width: 20px;
-  height: 20px;
-}
-
-.website-manage-list article {
-  grid-template-columns: 48px minmax(0, 1fr) auto;
-}
-
-.website-manage-list article > .website-favicon {
-  width: 48px;
-}
-
-.account-menu a + a {
-  border-top: 1px solid var(--library-border);
 }
 
 @media (max-width: 860px) {
@@ -5458,23 +5402,6 @@ body,
     flex-direction: column;
   }
 
-  .website-manage-list article {
-    grid-template-columns: 42px minmax(0, 1fr);
-  }
-
-  .website-manage-list .manage-actions {
-    grid-column: 1 / -1;
-  }
-
-  .website-editor-form .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .website-admin-heading-actions {
-    min-width: 112px;
-    flex-direction: column;
-    align-items: stretch;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

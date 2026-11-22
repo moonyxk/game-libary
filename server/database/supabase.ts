@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 
 export interface SupabaseGameRow {
   id: string
-  platform: 'steam' | 'roblox'
+  platform: 'steam' | 'roblox' | 'website'
   external_id: string
   title: string
   cover_image_url: string
@@ -19,17 +19,6 @@ export interface SupabaseGameRow {
       normalized_name: string
     } | null
   }>
-}
-
-export interface SupabaseWebsiteRow {
-  id: string
-  title: string
-  url: string
-  description: string | null
-  category: string | null
-  favicon_url: string | null
-  created_at: string
-  updated_at: string
 }
 
 let client: ReturnType<typeof createSupabaseClient> | undefined
