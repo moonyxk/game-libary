@@ -7,10 +7,12 @@ const props = withDefaults(
     title: string
     headingId: string
     count?: number
+    icon?: string
     emptyText?: string
   }>(),
   {
     count: undefined,
+    icon: 'i-lucide-sparkles',
     emptyText: 'No games to show yet.',
   },
 )
@@ -34,7 +36,7 @@ function scrollRail(direction: -1 | 1) {
   <section class="content-shelf" :aria-labelledby="headingId">
     <header class="shelf-heading">
       <div class="shelf-title">
-        <UIcon name="i-lucide-sparkles" aria-hidden="true" />
+        <UIcon :name="props.icon" aria-hidden="true" />
         <h2 :id="headingId">{{ props.title }}</h2>
         <span v-if="props.count !== undefined" class="section-count">
           {{ props.count }}

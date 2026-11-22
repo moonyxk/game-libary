@@ -1,12 +1,32 @@
 <script setup lang="ts">
-import type { Game } from '~~/shared/schemas/game'
+import type { Game, PaginatedGames } from '~~/shared/schemas/game'
 
 const route = useRoute()
+const copied = ref(false)
 const {
   data: game,
   pending,
   error,
 } = await useFetch<Game>(`/api/games/${route.params.id}`)
+const relatedQuery = computed(() => ({
+  platform: game.value?.platform,
+  sort: 'newest',
+  page: 1,
+  limit: 8,
+}))
+const { data: relatedGames } = await useFetch<PaginatedGames>('/api/games', {
+  immediate: Boolean(game.value),
+  query: relatedQuery,
+  watch: [relatedQuery],
+})
+
+const related = computed(
+  () => relatedGames.value?.items.filter(item => item.id !== game.value?.id) ?? [],
+)
+const formattedDate = computed(() => {
+  if (!game.value) return ''
+  return new Date(game.value.createdAt).toLocaleDateString()
+})
 
 watchEffect(() => {
   if (game.value) {
@@ -16,6 +36,12 @@ watchEffect(() => {
     })
   }
 })
+
+async function copyGameLink() {
+  await navigator.clipboard.writeText(window.location.href)
+  copied.value = true
+  window.setTimeout(() => (copied.value = false), 1600)
+}
 </script>
 
 <template>
@@ -23,7 +49,7 @@ watchEffect(() => {
     <div v-if="pending" class="detail-loading">
       <USkeleton class="detail-cover-skeleton" />
       <div class="detail-copy">
-        <USkeleton class="h-8 w-2/3" />
+        <USkeleton class="h-10 w-2/3" />
         <USkeleton class="h-4 w-full" />
         <USkeleton class="h-4 w-4/5" />
       </div>
@@ -35,90 +61,104 @@ watchEffect(() => {
       description="This library entry does not exist or is no longer available."
     />
 
-    <article v-else class="game-detail">
-      <NuxtLink :to="`/?platform=${game.platform}`" class="back-link">
-        <UIcon name="i-lucide-arrow-left" />
-        Back to library
-      </NuxtLink>
-      <div class="detail-hero">
-        <div
-          class="detail-backdrop"
-          :style="{ backgroundImage: `url(${game.coverImageUrl})` }"
-          aria-hidden="true"
-        />
-        <div class="detail-hero-shade" aria-hidden="true" />
-        <div class="detail-hero-copy">
-          <span class="platform-chip platform-chip-static">
-            <UIcon
-              v-if="game.platform === 'steam'"
-              name="i-simple-icons-steam"
-            />
-            <span v-else class="roblox-mark roblox-mark-small" />
-            {{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}
-          </span>
-          <h1>{{ game.title }}</h1>
-          <p v-if="game.tags.length">
-            {{ game.tags.slice(0, 3).map((tag) => tag.name).join(' · ') }}
-          </p>
-        </div>
-      </div>
+    <article
+      v-else
+      class="game-detail romm-detail"
+      :style="{ '--detail-backdrop': `url(${game.coverImageUrl})` }"
+    >
+      <div class="detail-backdrop" aria-hidden="true" />
+      <div class="detail-backdrop-shade" aria-hidden="true" />
 
-      <div class="game-detail-layout">
-        <aside class="detail-cover-column">
+      <div class="romm-detail-header">
+        <div class="detail-cover-column">
           <div class="detail-cover">
             <img
               :src="game.coverImageUrl"
               :alt="`Artwork for ${game.title}`"
-              width="600"
-              height="900"
+              width="640"
+              height="360"
             >
           </div>
-          <UButton
-            :to="game.sourceUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            color="primary"
-            block
-            trailing
-            icon="i-lucide-external-link"
-          >
-            Open original game
-          </UButton>
-        </aside>
-        <section class="detail-copy">
-          <div class="detail-section-heading">
-            <UIcon name="i-lucide-book-open-text" />
-            <h2>About this game</h2>
+        </div>
+
+        <div class="detail-header-copy">
+          <h1>{{ game.title }}</h1>
+          <div class="detail-meta-line">
+            <span class="detail-platform">
+              <UIcon
+                v-if="game.platform === 'steam'"
+                name="i-simple-icons-steam"
+              />
+              <span v-else class="roblox-mark roblox-mark-small" />
+              {{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>Added {{ formattedDate }}</span>
           </div>
-          <p v-if="game.description" class="detail-description">
-            {{ game.description }}
-          </p>
-          <p v-else class="detail-description detail-description-muted">
-            No description has been added for this game yet.
-          </p>
-          <div v-if="game.tags.length" class="detail-tags-section">
-            <span class="detail-label">Tags</span>
-            <div class="tag-list">
-              <span v-for="tag in game.tags" :key="tag.id" class="tag">
-                {{ tag.name }}
-              </span>
-            </div>
+
+          <div class="detail-actions">
+            <UButton
+              :to="game.sourceUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              color="primary"
+              icon="i-lucide-arrow-up-right"
+            >
+              Open original game
+            </UButton>
+            <button
+              type="button"
+              class="detail-icon-action"
+              aria-label="Copy game link"
+              @click="copyGameLink"
+            >
+              <UIcon :name="copied ? 'i-lucide-check' : 'i-lucide-link'" />
+            </button>
           </div>
-          <dl class="detail-metadata">
+        </div>
+      </div>
+
+      <div class="romm-detail-content">
+        <nav class="detail-tabs" aria-label="Game details">
+          <button type="button" class="active">Overview</button>
+          <span>{{ game.tags.length }} tags</span>
+          <span>{{ game.metadataSource }}</span>
+        </nav>
+
+        <div class="detail-overview">
+          <p class="detail-description">
+            {{ game.description || 'No description has been added for this game yet.' }}
+          </p>
+
+          <dl class="detail-facts">
             <div>
               <dt>Platform</dt>
               <dd>{{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}</dd>
             </div>
             <div>
+              <dt>Tags</dt>
+              <dd>
+                <span v-for="tag in game.tags" :key="tag.id" class="tag">
+                  {{ tag.name }}
+                </span>
+                <span v-if="!game.tags.length">No tags</span>
+              </dd>
+            </div>
+            <div>
               <dt>Source</dt>
               <dd>{{ game.metadataSource }}</dd>
             </div>
-            <div>
-              <dt>Added</dt>
-              <dd>{{ new Date(game.createdAt).toLocaleDateString() }}</dd>
-            </div>
           </dl>
-        </section>
+        </div>
+
+        <LibraryGameShelf
+          v-if="related.length"
+          :games="related.slice(0, 6)"
+          title="Similar games"
+          heading-id="similar-games-heading"
+          :count="related.length"
+          icon="i-lucide-shapes"
+        />
       </div>
     </article>
   </section>

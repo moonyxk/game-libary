@@ -26,3 +26,6 @@ playwright-report/
 .vscode/
 .fleet/
 .DS_Store
+
+# Playwright cache
+.playwright-mcp/
