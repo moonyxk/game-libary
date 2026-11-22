@@ -18,6 +18,22 @@ const props = withDefaults(
 )
 
 const rail = ref<HTMLElement>()
+const canScrollLeft = ref(false)
+const canScrollRight = ref(false)
+let resizeObserver: ResizeObserver | undefined
+
+function refreshRailState() {
+  const element = rail.value
+  if (!element) {
+    canScrollLeft.value = false
+    canScrollRight.value = false
+    return
+  }
+
+  const overflow = element.scrollWidth - element.clientWidth
+  canScrollLeft.value = element.scrollLeft > 3
+  canScrollRight.value = overflow > 3 && element.scrollLeft < overflow - 3
+}
 
 function scrollRail(direction: -1 | 1) {
   const element = rail.value
@@ -30,6 +46,14 @@ function scrollRail(direction: -1 | 1) {
       : 'smooth',
   })
 }
+
+onMounted(() => {
+  resizeObserver = new ResizeObserver(refreshRailState)
+  if (rail.value) resizeObserver.observe(rail.value)
+  nextTick(refreshRailState)
+})
+
+onBeforeUnmount(() => resizeObserver?.disconnect())
 </script>
 
 <template>
@@ -47,6 +71,7 @@ function scrollRail(direction: -1 | 1) {
           type="button"
           class="shelf-button"
           aria-label="Scroll games left"
+          :disabled="!canScrollLeft"
           @click="scrollRail(-1)"
         >
           <UIcon name="i-lucide-chevron-left" />
@@ -55,6 +80,7 @@ function scrollRail(direction: -1 | 1) {
           type="button"
           class="shelf-button"
           aria-label="Scroll games right"
+          :disabled="!canScrollRight"
           @click="scrollRail(1)"
         >
           <UIcon name="i-lucide-chevron-right" />
@@ -62,22 +88,34 @@ function scrollRail(direction: -1 | 1) {
       </div>
     </header>
 
-    <div
-      v-if="props.games.length"
-      ref="rail"
-      class="shelf-rail"
-      tabindex="0"
-      role="list"
-      :aria-label="props.title"
-    >
+    <div v-if="props.games.length" class="shelf-viewport">
+      <span
+        class="shelf-fade shelf-fade-left"
+        :class="{ visible: canScrollLeft }"
+        aria-hidden="true"
+      />
       <div
-        v-for="game in props.games"
-        :key="game.id"
-        class="shelf-item"
-        role="listitem"
+        ref="rail"
+        class="shelf-rail"
+        tabindex="0"
+        role="list"
+        :aria-label="props.title"
+        @scroll="refreshRailState"
       >
-        <GamesGameCard :game="game" compact />
+        <div
+          v-for="game in props.games"
+          :key="game.id"
+          class="shelf-item"
+          role="listitem"
+        >
+          <GamesGameCard :game="game" compact />
+        </div>
       </div>
+      <span
+        class="shelf-fade shelf-fade-right"
+        :class="{ visible: canScrollRight }"
+        aria-hidden="true"
+      />
     </div>
     <p v-else class="shelf-empty">{{ props.emptyText }}</p>
   </section>

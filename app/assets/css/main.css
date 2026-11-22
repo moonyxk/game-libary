@@ -4173,3 +4173,202 @@ body,
     animation: none !important;
   }
 }
+
+/* Shared artwork rendering, scroll affordances, and global utility motion. */
+
+.game-artwork {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--library-accent) 13%, var(--library-surface-soft)),
+      var(--library-surface-raised)
+    );
+}
+
+.game-artwork > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition:
+    opacity 0.26s var(--romm-ease),
+    transform 0.36s var(--romm-ease);
+}
+
+.game-artwork.is-loaded > img {
+  opacity: 1;
+}
+
+.game-artwork-fallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background:
+    radial-gradient(
+      circle at 50% 36%,
+      color-mix(in srgb, var(--library-accent) 20%, transparent),
+      transparent 44%
+    ),
+    var(--library-surface-raised);
+  color: color-mix(in srgb, var(--library-accent) 80%, var(--library-ink));
+}
+
+.game-artwork-fallback .icon {
+  width: 28%;
+  height: 28%;
+  min-width: 18px;
+  min-height: 18px;
+  opacity: 0.7;
+}
+
+.game-artwork-fallback strong {
+  font-size: clamp(10px, 2.4vw, 15px);
+  letter-spacing: 0.08em;
+}
+
+.random-game .game-artwork-spotlight {
+  width: 50px;
+  height: 68px;
+  border-radius: 5px;
+}
+
+.detail-cover .game-artwork-detail,
+.preview-cover .game-artwork-preview {
+  border-radius: inherit;
+}
+
+.shelf-viewport {
+  position: relative;
+  min-width: 0;
+}
+
+.shelf-fade {
+  position: absolute;
+  z-index: 4;
+  top: 16px;
+  bottom: 38px;
+  width: 42px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s var(--romm-ease);
+}
+
+.shelf-fade.visible {
+  opacity: 1;
+}
+
+.shelf-fade-left {
+  left: 0;
+  background: linear-gradient(90deg, var(--library-canvas), transparent);
+}
+
+.shelf-fade-right {
+  right: 0;
+  background: linear-gradient(270deg, var(--library-canvas), transparent);
+}
+
+.shelf-button:disabled {
+  cursor: default;
+  opacity: 0.24;
+  transform: none;
+}
+
+.back-to-top {
+  position: fixed;
+  z-index: 105;
+  right: 22px;
+  bottom: 22px;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--library-border) 78%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--library-surface) 92%, transparent);
+  color: var(--library-ink);
+  box-shadow: var(--library-shadow-hover);
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  transition:
+    background-color 0.18s var(--romm-ease),
+    color 0.18s var(--romm-ease),
+    transform 0.24s var(--romm-spring);
+}
+
+.back-to-top:hover {
+  background: var(--library-accent);
+  color: #ffffff;
+  transform: translateY(-3px);
+}
+
+.back-to-top .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.back-to-top-enter-active,
+.back-to-top-leave-active {
+  transition:
+    opacity 0.2s var(--romm-ease),
+    transform 0.3s var(--romm-spring);
+}
+
+.back-to-top-enter-from,
+.back-to-top-leave-to {
+  opacity: 0;
+  transform: translateY(10px) scale(0.84);
+}
+
+.manage-list article > .game-artwork-thumbnail {
+  width: 82px;
+  height: 55px;
+  border-radius: 8px;
+}
+
+.igdb-results article > .game-artwork-thumbnail {
+  width: 54px;
+  height: 72px;
+  border-radius: 8px;
+}
+
+.preview-cover > .game-artwork-preview {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 860px) {
+  .shelf-fade {
+    top: 14px;
+    bottom: 28px;
+    width: 24px;
+  }
+
+  .back-to-top {
+    right: 18px;
+    bottom: 92px;
+  }
+}
+
+@media (max-width: 560px) {
+  .manage-list article > .game-artwork-thumbnail {
+    width: 72px;
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-artwork > img,
+  .shelf-fade,
+  .back-to-top {
+    transition-duration: 0.01ms !important;
+  }
+}

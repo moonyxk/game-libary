@@ -467,7 +467,12 @@ async function removeGame(game: Game) {
 
           <div v-if="manualMode || form.title" class="game-editor">
             <div v-if="form.coverImageUrl" class="preview-cover">
-              <img :src="form.coverImageUrl" alt="">
+              <LibraryGameArtwork
+                :src="form.coverImageUrl"
+                :alt="form.title || 'Game preview'"
+                variant="preview"
+                loading="eager"
+              />
             </div>
 
             <div class="form-grid">
@@ -585,11 +590,12 @@ async function removeGame(game: Game) {
             </p>
             <div v-if="igdbResults.length" class="igdb-results">
               <article v-for="result in igdbResults" :key="result.id">
-                <img
+                <LibraryGameArtwork
                   v-if="result.coverImageUrl"
                   :src="result.coverImageUrl"
                   :alt="`Cover for ${result.title}`"
-                >
+                  variant="thumbnail"
+                />
                 <div>
                   <strong>{{ result.title }}</strong>
                   <button type="button" @click="applyIgdbResult(result)">
@@ -629,7 +635,11 @@ async function removeGame(game: Game) {
         </div>
         <div v-else-if="existingGames?.items.length" class="manage-list">
           <article v-for="game in existingGames.items" :key="game.id">
-            <img :src="game.coverImageUrl" :alt="`Cover for ${game.title}`">
+            <LibraryGameArtwork
+              :src="game.coverImageUrl"
+              :alt="`Cover for ${game.title}`"
+              variant="thumbnail"
+            />
             <div class="manage-copy">
               <strong>{{ game.title }}</strong>
               <span>{{ game.tags.map((tag) => tag.name).join(' · ') || 'No tags' }}</span>

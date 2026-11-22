@@ -72,12 +72,12 @@ async function copyGameLink() {
       <div class="romm-detail-header">
         <div class="detail-cover-column">
           <div class="detail-cover">
-            <img
+            <LibraryGameArtwork
               :src="game.coverImageUrl"
               :alt="`Artwork for ${game.title}`"
-              width="640"
-              height="360"
-            >
+              variant="detail"
+              loading="eager"
+            />
           </div>
         </div>
 

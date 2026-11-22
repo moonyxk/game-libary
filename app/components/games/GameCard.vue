@@ -17,13 +17,11 @@ withDefaults(defineProps<{
       :aria-label="`Open ${game.title}`"
     >
       <div class="game-cover">
-        <img
+        <LibraryGameArtwork
           :src="game.coverImageUrl"
           :alt="`Artwork for ${game.title}`"
-          loading="lazy"
-          width="640"
-          height="360"
-        >
+          variant="shelf"
+        />
         <span class="platform-chip">
           <UIcon
             v-if="game.platform === 'steam'"

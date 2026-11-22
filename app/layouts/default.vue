@@ -3,6 +3,7 @@ const route = useRoute()
 const colorMode = useColorMode()
 const config = useRuntimeConfig()
 const accountOpen = ref(false)
+const showBackToTop = ref(false)
 
 const activePlatform = computed(() =>
   route.query.platform === 'roblox' ? 'roblox' : 'steam',
@@ -16,6 +17,51 @@ function toggleColorMode() {
 function revealSearch() {
   void navigateTo({ path: '/', query: { ...route.query, panel: 'search' } })
 }
+
+function isTypingTarget(target: EventTarget | null) {
+  return target instanceof HTMLElement
+    && Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
+}
+
+function handleGlobalKeydown(event: KeyboardEvent) {
+  const isSearchShortcut = (
+    (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey))
+    || ((event.key === '/' || event.code === 'Slash') && !isTypingTarget(event.target))
+  )
+  if (isSearchShortcut) {
+    event.preventDefault()
+    revealSearch()
+    return
+  }
+
+  if (event.key === 'Escape') {
+    accountOpen.value = false
+  }
+}
+
+function updateBackToTop() {
+  showBackToTop.value = window.scrollY > Math.max(480, window.innerHeight * 0.65)
+}
+
+function scrollToTop() {
+  window.scrollTo({
+    top: 0,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth',
+  })
+}
+
+onMounted(() => {
+  document.addEventListener('keydown', handleGlobalKeydown)
+  window.addEventListener('scroll', updateBackToTop, { passive: true })
+  updateBackToTop()
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', handleGlobalKeydown)
+  window.removeEventListener('scroll', updateBackToTop)
+})
 </script>
 
 <template>
@@ -55,6 +101,7 @@ function revealSearch() {
             class="header-search-button"
             type="button"
             aria-label="Search library"
+            aria-keyshortcuts="Control+K Meta+K /"
             @click="revealSearch"
           >
             <UIcon name="i-lucide-search" />
@@ -100,6 +147,18 @@ function revealSearch() {
     <footer class="site-footer">
       <p>{{ config.public.siteName }}</p>
     </footer>
+
+    <Transition name="back-to-top">
+      <button
+        v-if="showBackToTop"
+        class="back-to-top"
+        type="button"
+        aria-label="Back to top"
+        @click="scrollToTop"
+      >
+        <UIcon name="i-lucide-arrow-up" />
+      </button>
+    </Transition>
 
     <nav class="mobile-bottom-nav" aria-label="Primary navigation">
       <NuxtLink

@@ -27,10 +27,12 @@ const searchText = ref(
   typeof route.query.query === 'string' ? route.query.query : '',
 )
 const searchInput = ref<HTMLInputElement>()
+const searchPanel = ref<HTMLElement>()
 const searchOpen = computed(() => route.query.panel === 'search')
 const spotlightIndex = ref(0)
 const statsScope = ref<'all' | 'current'>('all')
 let searchTimer: ReturnType<typeof setTimeout> | undefined
+let focusReturnTarget: HTMLElement | null = null
 
 const query = computed(() => ({
   platform: platform.value,
@@ -121,7 +123,16 @@ watch(searchText, (value) => {
 })
 
 watch(searchOpen, (value) => {
-  if (value) nextTick(() => searchInput.value?.focus())
+  if (!import.meta.client) return
+
+  if (value) {
+    focusReturnTarget = document.activeElement as HTMLElement | null
+    nextTick(() => searchInput.value?.focus())
+  }
+  else if (focusReturnTarget?.isConnected) {
+    focusReturnTarget.focus()
+    focusReturnTarget = null
+  }
 })
 
 onBeforeUnmount(() => clearTimeout(searchTimer))
@@ -158,6 +169,36 @@ function rerollSpotlight() {
 function closeSearch() {
   void setQuery({ panel: undefined })
 }
+
+function handleSearchPanelKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    closeSearch()
+    return
+  }
+
+  if (event.key !== 'Tab' || !searchPanel.value) return
+
+  const focusable = Array.from(
+    searchPanel.value.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+    ),
+  )
+  if (!focusable.length) return
+
+  const first = focusable[0]
+  const last = focusable[focusable.length - 1]
+  if (!first || !last) return
+
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault()
+    last.focus()
+  }
+  else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 </script>
 
 <template>
@@ -165,8 +206,10 @@ function closeSearch() {
     <Transition name="search-panel">
       <section
         v-if="searchOpen"
+        ref="searchPanel"
         class="library-search-panel"
         aria-label="Search and filter the library"
+        @keydown="handleSearchPanelKeydown"
       >
         <div class="search-panel-heading">
           <strong>Search the library</strong>
@@ -249,12 +292,12 @@ function closeSearch() {
             :to="`/games/${spotlightGame.id}`"
             class="random-game"
           >
-            <img
+            <LibraryGameArtwork
               :src="spotlightGame.coverImageUrl"
               :alt="spotlightGame.title"
-              width="160"
-              height="90"
-            >
+              variant="spotlight"
+              loading="eager"
+            />
             <span>
               <strong>{{ spotlightGame.title }}</strong>
               <small>

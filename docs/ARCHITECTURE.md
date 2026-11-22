@@ -133,6 +133,7 @@ diagnostics.
 | `app/pages/games/[id].vue` | Artwork-backed public game hero, metadata, actions, states, and SEO |
 | `app/pages/admin/index.vue` | Login, preview, IGDB, preset/custom tags, and CRUD UI using the same visual system |
 | `app/components/games/GameCard.vue` | Reusable portrait artwork tile for shelves and future grids |
+| `app/components/library/GameArtwork.vue` | Shared loaded/error artwork renderer with shelf/detail/thumbnail crops |
 | `app/components/library/GameShelf.vue` | Accessible horizontal collection with keyboard-friendly scrolling controls |
 | `app/components/library/EmptyState.vue` | Consistent no-data and no-result state |
 | `app/assets/css/main.css` | Shared ROMM-inspired tokens, responsive public/admin layout, and light/dark styles |
