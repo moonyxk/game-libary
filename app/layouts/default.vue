@@ -24,7 +24,7 @@ function toggleColorMode() {
           <span class="brand-mark" aria-hidden="true">
             <UIcon name="i-lucide-gamepad-2" />
           </span>
-          <span>{{ config.public.siteName }}</span>
+          <span class="brand-name">{{ config.public.siteName }}</span>
         </NuxtLink>
 
         <nav class="platform-tabs" aria-label="Game platform">
@@ -35,7 +35,7 @@ function toggleColorMode() {
             :aria-current="activePlatform === 'steam' ? 'page' : undefined"
           >
             <UIcon name="i-simple-icons-steam" />
-            Steam
+            <span>Steam</span>
           </NuxtLink>
           <NuxtLink
             to="/?platform=roblox"
@@ -44,7 +44,7 @@ function toggleColorMode() {
             :aria-current="activePlatform === 'roblox' ? 'page' : undefined"
           >
             <span class="roblox-mark" aria-hidden="true" />
-            Roblox
+            <span>Roblox</span>
           </NuxtLink>
         </nav>
 
@@ -63,15 +63,14 @@ function toggleColorMode() {
               "
             />
           </button>
-          <UButton
+          <NuxtLink
             to="/admin"
-            color="neutral"
-            variant="soft"
-            icon="i-lucide-lock-keyhole"
+            class="header-admin-link"
             aria-label="Open admin area"
           >
-            Admin
-          </UButton>
+            <UIcon name="i-lucide-lock-keyhole" />
+            <span>Admin</span>
+          </NuxtLink>
         </div>
       </div>
     </header>
@@ -81,7 +80,7 @@ function toggleColorMode() {
     </main>
 
     <footer class="site-footer">
-      <p>Steam and Roblox, curated in one place.</p>
+      <p>{{ config.public.siteName }} · Steam and Roblox, curated in one place.</p>
     </footer>
   </div>
 </template>

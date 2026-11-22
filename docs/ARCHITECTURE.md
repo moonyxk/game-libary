@@ -128,13 +128,14 @@ diagnostics.
 
 | File | Responsibility |
 | --- | --- |
-| `app/layouts/default.vue` | Site shell, Steam/Roblox tabs, theme switch, admin link |
-| `app/pages/index.vue` | URL-backed gallery filters, states, and pagination |
-| `app/pages/games/[id].vue` | Public game details and SEO metadata |
-| `app/pages/admin/index.vue` | Login, preview, IGDB, preset/custom tags, and CRUD UI |
-| `app/components/games/GameCard.vue` | Reusable artwork-first tile |
+| `app/layouts/default.vue` | Compact ROMM-inspired site shell, Steam/Roblox navigation, theme switch, and admin link |
+| `app/pages/index.vue` | URL-backed dashboard overview, filters, portrait shelves, platform cards, states, and pagination |
+| `app/pages/games/[id].vue` | Artwork-backed public game hero, metadata, actions, states, and SEO |
+| `app/pages/admin/index.vue` | Login, preview, IGDB, preset/custom tags, and CRUD UI using the same visual system |
+| `app/components/games/GameCard.vue` | Reusable portrait artwork tile for shelves and future grids |
+| `app/components/library/GameShelf.vue` | Accessible horizontal collection with keyboard-friendly scrolling controls |
 | `app/components/library/EmptyState.vue` | Consistent no-data and no-result state |
-| `app/assets/css/main.css` | Global tokens, responsive layout, light/dark styles |
+| `app/assets/css/main.css` | Shared ROMM-inspired tokens, responsive public/admin layout, and light/dark styles |
 
 Preset tags currently live as `presetTags` in the admin page. Move them to a
 shared constant if another client or server feature needs the same list.

@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import type { Game } from '~~/shared/schemas/game'
 
-defineProps<{
+withDefaults(defineProps<{
   game: Game
-}>()
+  compact?: boolean
+}>(), {
+  compact: false,
+})
 </script>
 
 <template>
-  <article class="game-card">
+  <article class="game-card" :class="{ 'game-card-compact': compact }">
     <NuxtLink
       :to="`/games/${game.id}`"
       class="game-card-link"
@@ -29,14 +32,17 @@ defineProps<{
           <span v-else class="roblox-mark roblox-mark-small" />
           {{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}
         </span>
+        <span class="cover-action" aria-hidden="true">
+          <UIcon name="i-lucide-arrow-up-right" />
+        </span>
       </div>
 
       <div class="game-card-content">
         <h2>{{ game.title }}</h2>
-        <p v-if="game.description" class="game-card-description">
+        <p v-if="!compact && game.description" class="game-card-description">
           {{ game.description }}
         </p>
-        <div v-if="game.tags.length" class="tag-list" aria-label="Tags">
+        <div v-if="!compact && game.tags.length" class="tag-list" aria-label="Tags">
           <span v-for="tag in game.tags.slice(0, 3)" :key="tag.id" class="tag">
             {{ tag.name }}
           </span>
@@ -44,6 +50,9 @@ defineProps<{
             +{{ game.tags.length - 3 }}
           </span>
         </div>
+        <p v-if="compact" class="game-card-platform">
+          {{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}
+        </p>
       </div>
     </NuxtLink>
   </article>

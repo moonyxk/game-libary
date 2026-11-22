@@ -36,20 +36,18 @@ watchEffect(() => {
     />
 
     <article v-else class="game-detail">
-      <NuxtLink to="/" class="back-link">
+      <NuxtLink :to="`/?platform=${game.platform}`" class="back-link">
         <UIcon name="i-lucide-arrow-left" />
         Back to library
       </NuxtLink>
-      <div class="game-detail-layout">
-        <div class="detail-cover">
-          <img
-            :src="game.coverImageUrl"
-            :alt="`Artwork for ${game.title}`"
-            width="960"
-            height="540"
-          >
-        </div>
-        <div class="detail-copy">
+      <div class="detail-hero">
+        <div
+          class="detail-backdrop"
+          :style="{ backgroundImage: `url(${game.coverImageUrl})` }"
+          aria-hidden="true"
+        />
+        <div class="detail-hero-shade" aria-hidden="true" />
+        <div class="detail-hero-copy">
           <span class="platform-chip platform-chip-static">
             <UIcon
               v-if="game.platform === 'steam'"
@@ -59,25 +57,68 @@ watchEffect(() => {
             {{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}
           </span>
           <h1>{{ game.title }}</h1>
-          <div v-if="game.tags.length" class="tag-list">
-            <span v-for="tag in game.tags" :key="tag.id" class="tag">
-              {{ tag.name }}
-            </span>
-          </div>
-          <p v-if="game.description" class="detail-description">
-            {{ game.description }}
+          <p v-if="game.tags.length">
+            {{ game.tags.slice(0, 3).map((tag) => tag.name).join(' · ') }}
           </p>
+        </div>
+      </div>
+
+      <div class="game-detail-layout">
+        <aside class="detail-cover-column">
+          <div class="detail-cover">
+            <img
+              :src="game.coverImageUrl"
+              :alt="`Artwork for ${game.title}`"
+              width="600"
+              height="900"
+            >
+          </div>
           <UButton
             :to="game.sourceUrl"
             target="_blank"
             rel="noopener noreferrer"
             color="primary"
+            block
             trailing
             icon="i-lucide-external-link"
           >
             Open original game
           </UButton>
-        </div>
+        </aside>
+        <section class="detail-copy">
+          <div class="detail-section-heading">
+            <UIcon name="i-lucide-book-open-text" />
+            <h2>About this game</h2>
+          </div>
+          <p v-if="game.description" class="detail-description">
+            {{ game.description }}
+          </p>
+          <p v-else class="detail-description detail-description-muted">
+            No description has been added for this game yet.
+          </p>
+          <div v-if="game.tags.length" class="detail-tags-section">
+            <span class="detail-label">Tags</span>
+            <div class="tag-list">
+              <span v-for="tag in game.tags" :key="tag.id" class="tag">
+                {{ tag.name }}
+              </span>
+            </div>
+          </div>
+          <dl class="detail-metadata">
+            <div>
+              <dt>Platform</dt>
+              <dd>{{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}</dd>
+            </div>
+            <div>
+              <dt>Source</dt>
+              <dd>{{ game.metadataSource }}</dd>
+            </div>
+            <div>
+              <dt>Added</dt>
+              <dd>{{ new Date(game.createdAt).toLocaleDateString() }}</dd>
+            </div>
+          </dl>
+        </section>
       </div>
     </article>
   </section>
