@@ -16,18 +16,12 @@ import type {
   PaginatedGames,
   UpdateGameInput,
 } from '../../shared/schemas/game'
-import { normalizeTagName } from '../../shared/utils/provider-reference'
+import {
+  normalizeTagName,
+  normalizeUniqueTagNames,
+} from '../../shared/utils/provider-reference'
 import { useDatabase } from '../database/client'
 import { games, gameTags, tags } from '../database/schema'
-
-function cleanTags(values: string[]) {
-  return [...new Map(
-    values.map((value) => {
-      const name = value.trim().replace(/\s+/g, ' ')
-      return [normalizeTagName(name), name]
-    }),
-  ).values()]
-}
 
 function toGame(
   row: typeof games.$inferSelect,
@@ -80,7 +74,7 @@ async function saveTags(
   gameId: string,
   tagNames: string[],
 ): Promise<Array<{ id: string; name: string }>> {
-  const uniqueTagNames = cleanTags(tagNames)
+  const uniqueTagNames = normalizeUniqueTagNames(tagNames)
   await transaction.delete(gameTags).where(eq(gameTags.gameId, gameId))
 
   if (uniqueTagNames.length === 0) {
@@ -106,6 +100,7 @@ async function saveTags(
         uniqueTagNames.map(normalizeTagName),
       ),
     )
+    .orderBy(asc(tags.name))
 
   await transaction.insert(gameTags).values(
     savedTags.map(({ id }) => ({

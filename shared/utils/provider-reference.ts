@@ -62,3 +62,21 @@ export function parseProviderReference(
 export function normalizeTagName(value: string) {
   return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en')
 }
+
+export function normalizeUniqueTagNames(values: string[]) {
+  const normalized = new Set<string>()
+  const result: string[] = []
+
+  for (const value of values) {
+    const name = value.trim().replace(/\s+/g, ' ')
+    const key = normalizeTagName(name)
+    if (!name || normalized.has(key)) {
+      continue
+    }
+
+    normalized.add(key)
+    result.push(name)
+  }
+
+  return result
+}

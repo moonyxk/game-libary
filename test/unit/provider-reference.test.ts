@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   normalizeTagName,
+  normalizeUniqueTagNames,
   parseProviderReference,
 } from '../../shared/utils/provider-reference'
 
@@ -52,5 +53,12 @@ describe('parseProviderReference', () => {
 describe('normalizeTagName', () => {
   it('normalizes whitespace and casing', () => {
     expect(normalizeTagName('  Co-op   Games ')).toBe('co-op games')
+  })
+
+  it('deduplicates tags without replacing the first display casing', () => {
+    expect(normalizeUniqueTagNames(['Shooter', 'Co-op  Games', 'shooter'])).toEqual([
+      'Shooter',
+      'Co-op Games',
+    ])
   })
 })
