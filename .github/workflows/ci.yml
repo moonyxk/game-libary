@@ -12,24 +12,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: game_library
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U postgres -d game_library"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=10
     env:
       CI: true
-      NUXT_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/game_library
-      NUXT_DATABASE_POOL_SIZE: 4
       NUXT_ADMIN_PASSWORD: ci-admin-password-not-for-production
       NUXT_APP_SECRET: ci-session-secret-not-for-production-2026
     steps:
@@ -49,12 +33,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Check migration files
-        run: pnpm db:check
-
-      - name: Apply migrations
-        run: pnpm db:migrate
 
       - name: Lint
         run: pnpm lint

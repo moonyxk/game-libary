@@ -25,7 +25,6 @@ export default defineNuxtConfig({
     ],
   },
   runtimeConfig: {
-    databaseUrl: '',
     adminPassword: '',
     igdb: {
       clientId: '',

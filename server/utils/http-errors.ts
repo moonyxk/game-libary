@@ -2,6 +2,7 @@ import { ProviderError } from '../services/provider-error'
 
 interface DatabaseError {
   code?: string
+  message?: string
   cause?: {
     code?: string
   }
@@ -35,7 +36,11 @@ export function isDatabaseUnavailableError(error: unknown) {
     'ETIMEDOUT',
   ])
 
-  return containsErrorCode(error, connectionCodes)
+  return (
+    containsErrorCode(error, connectionCodes) ||
+    (error instanceof Error &&
+      /SUPABASE_URL|SUPABASE_SECRET_KEY/.test(error.message))
+  )
 }
 
 export function throwDatabaseUnavailable(error: unknown): never {
@@ -43,9 +48,41 @@ export function throwDatabaseUnavailable(error: unknown): never {
     throw createError({
       status: 503,
       statusText:
-        'Database unavailable. Start PostgreSQL and apply the migrations, then try again.',
+        'Supabase is unavailable or not configured. Check SUPABASE_URL and SUPABASE_SECRET_KEY.',
       data: {
-        code: 'DATABASE_UNAVAILABLE',
+        code: 'SUPABASE_UNAVAILABLE',
+      },
+    })
+  }
+
+  const candidate = error as DatabaseError
+  if (
+    candidate.code === 'PGRST205' ||
+    candidate.code === '42P01' ||
+    candidate.message?.includes('schema cache')
+  ) {
+    throw createError({
+      status: 503,
+      statusText:
+        'The Supabase schema is not installed. Run supabase/migrations/20261122000000_initial.sql once in the SQL Editor.',
+      data: {
+        code: 'SUPABASE_SCHEMA_REQUIRED',
+      },
+    })
+  }
+
+  if (
+    candidate.code === '401' ||
+    candidate.code === 'PGRST301' ||
+    candidate.message?.toLowerCase().includes('invalid api key') ||
+    candidate.message?.toLowerCase().includes('jwt')
+  ) {
+    throw createError({
+      status: 503,
+      statusText:
+        'Supabase rejected the server credentials. Rotate or replace SUPABASE_SECRET_KEY.',
+      data: {
+        code: 'SUPABASE_CREDENTIALS_REQUIRED',
       },
     })
   }

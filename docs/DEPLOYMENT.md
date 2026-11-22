@@ -12,10 +12,12 @@ Configure:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `NUXT_DATABASE_URL` | yes | PostgreSQL connection URL |
+| `SUPABASE_URL` | yes | Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | yes for project completeness | Project publishable key; reserved for future client-safe integrations |
+| `SUPABASE_SECRET_KEY` | yes | Server-only key used for all database access |
+| `SUPABASE_JWKS_URL` | yes for project completeness | Supabase Auth JWKS URL |
 | `NUXT_ADMIN_PASSWORD` | yes | Password accepted by the admin login |
 | `NUXT_APP_SECRET` | yes | Secret used to seal admin sessions; at least 32 random characters |
-| `NUXT_DATABASE_POOL_SIZE` | no | Maximum PostgreSQL connections; useful for serverless hosts |
 | `NUXT_IGDB_CLIENT_ID` | no | Optional IGDB/Twitch API application ID |
 | `NUXT_IGDB_CLIENT_SECRET` | no | Optional IGDB/Twitch API application secret |
 
@@ -23,26 +25,20 @@ Use a long unique production password. The client never receives the admin
 password. To invalidate all active admin sessions, rotate both
 `NUXT_ADMIN_PASSWORD` and `NUXT_APP_SECRET`.
 
-## Local PostgreSQL
+## Supabase schema
 
-The ignored local `.env` is intended for development and points to the
-PostgreSQL database named `game_library`. The repository includes `compose.yaml`;
-start Docker Desktop and then run:
+The ignored local `.env` is intended for development and points directly to the
+Supabase project. Apply `supabase/migrations/20261122000000_initial.sql` once in
+**Supabase → SQL Editor**. It creates the tables, indexes, row-level-security
+defaults, and the two atomic create/update functions used by the server.
 
-```bash
-pnpm db:up
-```
-
-This starts PostgreSQL 16 and waits for its health check. Apply the schema and
-start Nuxt:
+Start Nuxt normally:
 
 ```bash
-pnpm db:migrate
 pnpm dev
 ```
 
-Use `pnpm db:logs` for container diagnostics and `pnpm db:down` to stop it.
-The data remains in the `game-library-postgres` Docker volume.
+Docker and a locally installed PostgreSQL server are not used.
 
 Steam and Roblox previews require no API keys. IGDB is optional; without its
 credentials, the rest of the application remains available.
@@ -57,26 +53,22 @@ to end-user login, and there is no Google or Twitch user login in this project.
 
 ## Deployment
 
-Use a Node-capable host and a persistent PostgreSQL database. PostgreSQL must be
-reachable by the deployed Nitro process.
+Use a Node-capable host and a Supabase project.
 
 1. Set the environment variables above in the hosting provider.
 2. Run `pnpm install --frozen-lockfile`.
-3. Run `pnpm db:migrate` once against the production database.
+3. Apply the Supabase SQL migration once in the target project.
 4. Run `pnpm build`.
 5. Start the Nitro server with `node .output/server/index.mjs`.
 
-For serverless providers, keep `NUXT_DATABASE_POOL_SIZE` low and use the
-provider's documented PostgreSQL pooling URL. Run migrations separately from
-request-serving functions.
+The server uses Supabase's REST API. Keep `SUPABASE_SECRET_KEY` server-only and
+configure it as a protected environment variable in the hosting provider.
 
 ## GitHub Actions
 
 `.github/workflows/ci.yml` runs for pushes to `main` and pull requests. It
-starts PostgreSQL 16, installs the locked pnpm dependencies, checks and applies
-migrations, runs lint/type/tests, and creates a production build. CI test secrets
-are non-production values declared by the workflow and are isolated from
-deployment secrets.
+installs the locked pnpm dependencies, runs lint/type/tests, and creates a
+production build. It does not contain Supabase secrets.
 
 Each implementation milestone is committed separately. Commit messages in this
 project intentionally do not use `Co-authored-by` trailers.
