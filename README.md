@@ -1,8 +1,8 @@
 # Game Library
 
-A Nuxt 4/Vue 3 application for a public Steam and Roblox game library. Admins can
-sign in with the password from `.env`, preview metadata from the supported
-platforms, and manage games backed exclusively by Supabase.
+A Nuxt 4/Vue 3 application for a public Steam and Roblox game library plus a
+curated website collection. Admins can sign in with the password from `.env`
+and manage both collections backed exclusively by Supabase.
 
 ## Requirements
 
@@ -20,10 +20,9 @@ pnpm install
 pnpm dev
 ```
 
-Before the first start, run
-`supabase/migrations/20261122000000_initial.sql` once in the target project's
-Supabase SQL Editor. The secret key stays server-side and is never sent to the
-browser.
+Before the first start, run both files in `supabase/migrations/` in order in the
+target project's Supabase SQL Editor. The secret key stays server-side and is
+never sent to the browser.
 
 Steam and Roblox metadata work without IGDB. Set `NUXT_IGDB_CLIENT_ID` and
 `NUXT_IGDB_CLIENT_SECRET` to enable the optional IGDB search.
@@ -51,7 +50,8 @@ and guidance for future human or AI contributors.
 
 Use a Node-capable host. Configure the Supabase values from `.env.example` in
 the host and run the build as part of deployment. Apply the checked-in Supabase
-SQL migration once to the target project before serving requests.
+ordered SQL migrations in `supabase/migrations/` once to the target project
+before serving requests.
 
 See [the deployment guide](./docs/DEPLOYMENT.md) for Supabase setup,
 environment variables, IGDB access, deployment steps, and session invalidation.

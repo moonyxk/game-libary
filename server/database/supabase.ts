@@ -21,6 +21,17 @@ export interface SupabaseGameRow {
   }>
 }
 
+export interface SupabaseWebsiteRow {
+  id: string
+  title: string
+  url: string
+  description: string | null
+  category: string | null
+  favicon_url: string | null
+  created_at: string
+  updated_at: string
+}
+
 let client: ReturnType<typeof createSupabaseClient> | undefined
 
 function createSupabaseClient() {

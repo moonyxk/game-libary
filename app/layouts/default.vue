@@ -6,9 +6,12 @@ const accountOpen = ref(false)
 const showBackToTop = ref(false)
 const recommendedEnabled = useState('showRecommended', () => true)
 
-const activePlatform = computed(() =>
-  route.query.platform === 'roblox' ? 'roblox' : 'steam',
-)
+const activePlatform = computed<'steam' | 'roblox' | null>(() => {
+  if (route.path !== '/') return null
+  return route.query.platform === 'roblox' ? 'roblox' : 'steam'
+})
+const isWebsitesRoute = computed(() => route.path.startsWith('/websites'))
+const isLibraryRoute = computed(() => route.path === '/')
 
 function toggleColorMode() {
   colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
@@ -32,7 +35,7 @@ function handleGlobalKeydown(event: KeyboardEvent) {
     (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey))
     || ((event.key === '/' || event.code === 'Slash') && !isTypingTarget(event.target))
   )
-  if (isSearchShortcut) {
+  if (isSearchShortcut && isLibraryRoute.value) {
     event.preventDefault()
     revealSearch()
     return
@@ -110,10 +113,20 @@ onBeforeUnmount(() => {
             <span class="roblox-mark" aria-hidden="true" />
             <span>Roblox</span>
           </NuxtLink>
+          <NuxtLink
+            to="/websites"
+            class="romm-primary-link"
+            :class="{ active: isWebsitesRoute }"
+            :aria-current="isWebsitesRoute ? 'page' : undefined"
+          >
+            <UIcon name="i-lucide-globe-2" />
+            <span>Websites</span>
+          </NuxtLink>
         </nav>
 
         <div class="account-area">
           <button
+            v-if="isLibraryRoute"
             class="header-search-button"
             :class="{ active: route.query.panel === 'search' }"
             type="button"
@@ -124,6 +137,7 @@ onBeforeUnmount(() => {
             <UIcon name="i-lucide-search" />
           </button>
           <button
+            v-if="isLibraryRoute"
             class="header-search-button nav-recommendation-button"
             type="button"
             :aria-label="
@@ -183,7 +197,11 @@ onBeforeUnmount(() => {
           <div v-if="accountOpen" id="account-menu" class="account-menu">
             <NuxtLink to="/admin" @click="accountOpen = false">
               <UIcon name="i-lucide-lock-keyhole" />
-              Admin area
+              Games admin
+            </NuxtLink>
+            <NuxtLink to="/admin/websites" @click="accountOpen = false">
+              <UIcon name="i-lucide-globe-2" />
+              Websites admin
             </NuxtLink>
           </div>
         </div>
@@ -226,6 +244,14 @@ onBeforeUnmount(() => {
       >
         <span class="roblox-mark" aria-hidden="true" />
         <span>Roblox</span>
+      </NuxtLink>
+      <NuxtLink
+        to="/websites"
+        :class="{ active: isWebsitesRoute }"
+        aria-label="Websites"
+      >
+        <UIcon name="i-lucide-globe-2" />
+        <span>Websites</span>
       </NuxtLink>
     </nav>
   </div>

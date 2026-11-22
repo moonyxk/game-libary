@@ -31,9 +31,9 @@ password. To invalidate all active admin sessions, rotate both
 ## Supabase schema
 
 The ignored local `.env` is intended for development and points directly to the
-Supabase project. Apply `supabase/migrations/20261122000000_initial.sql` once in
-**Supabase → SQL Editor**. It creates the tables, indexes, row-level-security
-defaults, and the two atomic create/update functions used by the server.
+Supabase project. Apply the files in `supabase/migrations/` in filename order
+inside **Supabase → SQL Editor**. They create the game tables and atomic
+functions followed by the website collection table.
 
 Start Nuxt normally:
 
@@ -60,7 +60,7 @@ Use a Node-capable host and a Supabase project.
 
 1. Set the environment variables above in the hosting provider.
 2. Run `pnpm install --frozen-lockfile`.
-3. Apply the Supabase SQL migration once in the target project.
+3. Apply every Supabase SQL migration in filename order to the target project.
 4. Run `pnpm build`.
 5. Start the Nitro server with `node .output/server/index.mjs`.
 

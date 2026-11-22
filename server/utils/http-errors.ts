@@ -64,7 +64,7 @@ export function throwDatabaseUnavailable(error: unknown): never {
     throw createError({
       status: 503,
       statusText:
-        'The Supabase schema is not installed. Run supabase/migrations/20261122000000_initial.sql once in the SQL Editor.',
+        'The Supabase schema is not installed. Run every file in supabase/migrations in order in the SQL Editor.',
       data: {
         code: 'SUPABASE_SCHEMA_REQUIRED',
       },

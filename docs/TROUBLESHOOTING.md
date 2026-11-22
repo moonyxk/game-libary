@@ -17,9 +17,9 @@ Never put the secret key under `runtimeConfig.public` or in browser code.
 The server connected to Supabase, but PostgREST could not find one or more
 tables/functions.
 
-Run `supabase/migrations/20261122000000_initial.sql` once in **Supabase → SQL
+Run every file in `supabase/migrations/` in filename order in **Supabase → SQL
 Editor**, then retry. PostgREST may briefly retain schema-cache information
-after schema changes; retry after the project reports the SQL operation as
+after schema changes; retry after the project reports the SQL operations as
 complete.
 
 ## `SUPABASE_CREDENTIALS_REQUIRED`

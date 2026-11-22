@@ -3,7 +3,7 @@
 All endpoints return JSON unless noted otherwise. Nuxt route validation rejects
 invalid values before the handler calls a service or repository.
 
-Shared request and response shapes live in `shared/schemas/game.ts`.
+Shared request and response shapes live in `shared/schemas/`.
 
 ## Common domain shape
 
@@ -19,6 +19,17 @@ interface Game {
   metadataSource: 'steam' | 'roblox' | 'igdb' | 'manual'
   igdbId: string | null
   tags: Array<{ id: string; name: string }>
+  createdAt: string
+  updatedAt: string
+}
+
+interface Website {
+  id: string
+  title: string
+  url: string
+  description: string | null
+  category: string | null
+  faviconUrl: string | null
   createdAt: string
   updatedAt: string
 }
@@ -74,6 +85,22 @@ interface TagCount {
 
 The list is sorted by display name. Counts are generated from `game_tags`, so
 unlinked/orphan tag rows are not exposed.
+
+### `GET /api/websites`
+
+Lists curated websites with title, description, and category search plus offset
+pagination. `sort` is `newest` or `title`, `page` defaults to 1, and `limit`
+defaults to 60 with a maximum of 100.
+
+```ts
+interface PaginatedWebsites {
+  items: Website[]
+  total: number
+  page: number
+  limit: number
+  hasMore: boolean
+}
+```
 
 ## Authentication endpoints
 
@@ -218,6 +245,16 @@ Updates mutable game fields:
 
 Deletes the game. Cascading database foreign keys remove its `game_tags` links.
 Success returns 204 with no body. A missing ID returns 404.
+
+### Website admin endpoints
+
+- `POST /api/admin/websites` creates a website and returns 201.
+- `PATCH /api/admin/websites/:id` updates its title, URL, description, category,
+  and optional custom favicon URL.
+- `DELETE /api/admin/websites/:id` deletes a website.
+
+Website and favicon URLs must use HTTPS. Website URLs are normalized before
+storage and unique; duplicates return 409. Missing update/delete IDs return 404.
 
 ## Failure codes
 

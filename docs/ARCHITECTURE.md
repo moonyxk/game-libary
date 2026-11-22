@@ -30,9 +30,11 @@ flowchart LR
 
 - `server/database/supabase.ts` owns the singleton server Supabase client.
 - `server/repositories/games.ts` owns all game and tag persistence.
+- `server/repositories/websites.ts` owns website persistence.
 - `server/services/` owns external metadata lookups.
 - `server/api/` adapts H3 requests and errors to the internal services.
 - `shared/schemas/game.ts` is the shared API and domain contract.
+- `shared/schemas/website.ts` is the website API and domain contract.
 
 ## Important request flows
 
@@ -49,6 +51,18 @@ flowchart LR
 
 The search input is debounced by 300 ms. Filters remain in the URL so page
 reloads and links preserve the active state.
+
+### Browse and manage websites
+
+`app/pages/websites/index.vue` loads `GET /api/websites` and renders entries as a
+vertical favicon list. The browser uses a custom favicon URL when supplied,
+otherwise it asks Google's favicon service for the target hostname and falls
+back to the title initial on load failure. Website links open in a new tab.
+
+`app/pages/admin/websites.vue` validates the same website schema used by the
+protected create, update, and delete routes before calling
+`server/repositories/websites.ts`. Website URLs are normalized to prevent
+duplicate variants such as URLs differing only by a fragment.
 
 ### Create or edit a game
 

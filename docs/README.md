@@ -17,10 +17,9 @@ the page that matches your task:
 
 Game Library is a Nuxt 4/Vue 3 application with:
 
-- A public Steam/Roblox gallery, detail pages, search, tag filters, sorting, and
-  pagination.
+- A public Steam/Roblox gallery and a curated, searchable website list.
 - A password-protected admin editor with live metadata previews, optional IGDB
-  enrichment, manual entry, and CRUD operations.
+  enrichment, manual entry, game CRUD, and website CRUD.
 - Supabase as the only persistence layer. The server uses its REST API with a
   server-only secret key.
 - Shared Zod schemas for request validation and shared TypeScript data shapes.
@@ -36,8 +35,8 @@ diverge:
 
 1. Shared contracts in `shared/`.
 2. Route handlers in `server/api/`.
-3. Persistence behavior in `server/repositories/games.ts`.
-4. The Supabase migration in `supabase/migrations/20261122000000_initial.sql`.
+3. Persistence behavior in `server/repositories/`.
+4. The ordered Supabase migrations in `supabase/migrations/`.
 5. Runtime wiring in `nuxt.config.ts` and the checked-in workflows.
 
 Update the relevant documentation in the same change whenever one of these
