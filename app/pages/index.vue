@@ -399,7 +399,7 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
     </div>
 
     <div
-      v-else-if="pending && !recommendedGames.length"
+      v-if="!error && pending && !recommendedGames.length"
       class="shelf-skeleton"
       aria-label="Loading games"
     >
@@ -410,18 +410,13 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
       </div>
     </div>
 
-    <LibraryGameShelf
-      v-else-if="recommendedEnabled && recommendedGames.length"
-      :key="`${platform}-${page}-${sort}-${selectedTag}-${query.query}`"
-      :games="recommendedGames"
-      title="Recommended for you"
-      heading-id="recommended-shelf-heading"
-      :count="recommendedCount"
-      icon="i-lucide-lightbulb"
-    />
-
     <LibraryEmptyState
-      v-else-if="recommendedEnabled"
+      v-if="
+        !error
+          && !pending
+          && recommendedEnabled
+          && !recommendedGames.length
+      "
       :title="selectedTag || query.query ? 'No matching games' : 'No games yet'"
       :description="
         selectedTag || query.query
@@ -429,6 +424,18 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
           : 'An admin can add the first game from the admin area.'
       "
     />
+
+    <Transition name="recommendation">
+      <LibraryGameShelf
+        v-if="!error && recommendedEnabled && recommendedGames.length"
+        :key="`${platform}-recommended`"
+        :games="recommendedGames"
+        title="Recommended for you"
+        heading-id="recommended-shelf-heading"
+        :count="recommendedCount"
+        icon="i-lucide-lightbulb"
+      />
+    </Transition>
 
     <section
       v-if="!error && (!pending || allGames.length)"

@@ -4961,3 +4961,113 @@ body,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Search-trigger and recommendation collapse motion. */
+
+.header-search-button.active {
+  background: var(--library-accent-soft);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--library-accent) 24%, transparent),
+    0 0 18px color-mix(in srgb, var(--library-accent) 16%, transparent);
+  color: var(--library-accent);
+  transform: translateY(-1px);
+}
+
+.header-search-button.active .icon,
+.header-search-button.active .iconify {
+  animation: romm-search-trigger 0.42s var(--romm-spring) both;
+}
+
+.search-panel-enter-active {
+  transition:
+    opacity 0.22s var(--romm-ease),
+    transform 0.34s var(--romm-spring),
+    filter 0.24s var(--romm-ease);
+}
+
+.search-panel-leave-active {
+  transition:
+    opacity 0.18s var(--romm-ease),
+    transform 0.22s var(--romm-ease),
+    filter 0.18s var(--romm-ease);
+}
+
+.search-panel-enter-from {
+  opacity: 0;
+  transform: translate(50%, -18px) scale(0.96);
+  filter: blur(3px);
+}
+
+.search-panel-leave-to {
+  opacity: 0;
+  transform: translate(50%, -10px) scale(0.985);
+  filter: blur(2px);
+}
+
+.recommendation-enter-active,
+.recommendation-leave-active {
+  overflow: hidden;
+  transform-origin: top center;
+  transition:
+    opacity 0.24s var(--romm-ease),
+    transform 0.34s var(--romm-spring),
+    max-height 0.34s var(--romm-ease),
+    margin 0.34s var(--romm-ease);
+}
+
+.recommendation-enter-from,
+.recommendation-enter-to,
+.recommendation-leave-from,
+.recommendation-leave-to {
+  max-height: 400px;
+}
+
+.recommendation-enter-from {
+  opacity: 0;
+  max-height: 0;
+  margin-bottom: 0;
+  transform: translateY(10px) scale(0.98);
+}
+
+.recommendation-enter-to {
+  opacity: 1;
+  margin-bottom: 22px;
+  transform: translateY(0) scale(1);
+}
+
+.recommendation-leave-from {
+  opacity: 1;
+  margin-bottom: 22px;
+  transform: translateY(0) scale(1);
+}
+
+.recommendation-leave-to {
+  opacity: 0;
+  max-height: 0;
+  margin-bottom: 0;
+  transform: translateY(-8px) scale(0.985);
+}
+
+@keyframes romm-search-trigger {
+  0% {
+    transform: rotate(-10deg) scale(0.86);
+  }
+  60% {
+    transform: rotate(5deg) scale(1.14);
+  }
+  100% {
+    transform: rotate(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-search-button.active .icon,
+  .header-search-button.active .iconify,
+  .search-panel-enter-active,
+  .search-panel-leave-active,
+  .recommendation-enter-active,
+  .recommendation-leave-active {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

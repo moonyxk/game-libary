@@ -115,6 +115,7 @@ onBeforeUnmount(() => {
         <div class="account-area">
           <button
             class="header-search-button"
+            :class="{ active: route.query.panel === 'search' }"
             type="button"
             aria-label="Search library"
             aria-keyshortcuts="Control+K Meta+K /"
