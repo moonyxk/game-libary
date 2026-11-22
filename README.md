@@ -34,6 +34,7 @@ No Google or Twitch user login is exposed.
 - `pnpm typecheck` — Nuxt type checking
 - `pnpm test` — Vitest
 - `pnpm build` — production build
+- `pnpm db:check` — validate migration files
 - `pnpm db:generate` — generate a Drizzle migration
 - `pnpm db:migrate` — apply migrations
 
@@ -45,3 +46,6 @@ contain copied RomM application code.
 Use a Node-capable host with access to PostgreSQL. Configure the values from
 `.env.example` in the host and run the build plus database migration as part of
 deployment.
+
+See [the deployment guide](./docs/DEPLOYMENT.md) for local PostgreSQL setup,
+environment variables, IGDB access, deployment steps, and session invalidation.
