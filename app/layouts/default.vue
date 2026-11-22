@@ -7,11 +7,11 @@ const showBackToTop = ref(false)
 const recommendedEnabled = useState('showRecommended', () => true)
 
 const activePlatform = computed<'steam' | 'roblox' | 'website' | null>(() => {
-  if (route.path.startsWith('/websites')) return 'website'
+  if (route.path.startsWith('/website')) return 'website'
   if (route.path !== '/') return null
   return route.query.platform === 'roblox' ? 'roblox' : 'steam'
 })
-const isWebsitesRoute = computed(() => route.path.startsWith('/websites'))
+const isWebsitesRoute = computed(() => route.path.startsWith('/website'))
 const isLibraryRoute = computed(() => route.path === '/')
 
 function toggleColorMode() {
@@ -115,7 +115,7 @@ onBeforeUnmount(() => {
             <span>Roblox</span>
           </NuxtLink>
           <NuxtLink
-            to="/websites"
+            to="/website"
             class="romm-primary-link"
             :class="{ active: isWebsitesRoute }"
             :aria-current="isWebsitesRoute ? 'page' : undefined"
@@ -243,7 +243,7 @@ onBeforeUnmount(() => {
         <span>Roblox</span>
       </NuxtLink>
       <NuxtLink
-        to="/websites"
+        to="/website"
         :class="{ active: isWebsitesRoute }"
         aria-label="Websites"
       >

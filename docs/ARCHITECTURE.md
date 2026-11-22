@@ -52,7 +52,7 @@ reloads and links preserve the active state.
 
 ### Browse and manage websites
 
-`app/pages/websites/index.vue` loads the regular `GET /api/games` endpoint with
+`app/pages/website/index.vue` loads the regular `GET /api/games` endpoint with
 `platform=website` and renders those game-platform rows as a vertical favicon
 list. The browser uses the stored cover URL as the favicon and falls back to the
 title initial on load failure. Website links open in a new tab.
