@@ -9,6 +9,7 @@ import {
   type MetadataSource,
   type PaginatedGames,
 } from '~~/shared/schemas/game'
+import { normalizeTagName } from '~~/shared/utils/provider-reference'
 import { getApiErrorMessage } from '~~/app/utils/api-error'
 
 interface SessionResponse {
@@ -27,6 +28,21 @@ interface IgdbResult {
   sourceUrl: string | null
   coverImageUrl: string | null
 }
+
+const presetTags = [
+  'Horror',
+  'Story',
+  'Simulator',
+  'Olympiaden',
+  'Cozy',
+  'Party Games',
+  'VR',
+  'Friendslop',
+  'Singleplayer',
+  'Multiplayer',
+  'Co-op',
+  'Survival',
+] as const
 
 const toast = useToast()
 const password = ref('')
@@ -51,6 +67,12 @@ const igdbQuery = ref('')
 const igdbPending = ref(false)
 const igdbResults = ref<IgdbResult[]>([])
 const igdbError = ref('')
+const inputTags = computed(() =>
+  tagsInput.value
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean),
+)
 
 const form = reactive<CreateGameInput>({
   platform: 'steam',
@@ -179,6 +201,24 @@ function applyIgdbResult(result: IgdbResult) {
     title: 'IGDB metadata applied',
     description: 'You can edit every field before saving.',
   })
+}
+
+function isPresetTagSelected(tag: string) {
+  const normalizedTag = normalizeTagName(tag)
+  return inputTags.value.some(
+    (selectedTag) => normalizeTagName(selectedTag) === normalizedTag,
+  )
+}
+
+function togglePresetTag(tag: string) {
+  const normalizedTag = normalizeTagName(tag)
+  const nextTags = isPresetTagSelected(tag)
+    ? inputTags.value.filter(
+        (selectedTag) => normalizeTagName(selectedTag) !== normalizedTag,
+      )
+    : [...inputTags.value, tag]
+
+  tagsInput.value = nextTags.join(', ')
 }
 
 function editGame(game: Game) {
@@ -452,11 +492,34 @@ async function removeGame(game: Game) {
                 <textarea v-model="form.description" rows="5" maxlength="8000" />
               </label>
               <label class="form-field form-field-wide">
-                <span>Tags, separated by commas</span>
+                <span>Vordefinierte Tags</span>
+                <div class="preset-tags" role="group" aria-label="Preset tags">
+                  <button
+                    v-for="tag in presetTags"
+                    :key="tag"
+                    type="button"
+                    class="preset-tag"
+                    :class="{ selected: isPresetTagSelected(tag) }"
+                    :aria-pressed="isPresetTagSelected(tag)"
+                    @click="togglePresetTag(tag)"
+                  >
+                    <UIcon
+                      :name="
+                        isPresetTagSelected(tag)
+                          ? 'i-lucide-check'
+                          : 'i-lucide-plus'
+                      "
+                    />
+                    {{ tag }}
+                  </button>
+                </div>
+              </label>
+              <label class="form-field form-field-wide">
+                <span>Eigene Tags (durch Kommas getrennt)</span>
                 <input
                   v-model="tagsInput"
                   type="text"
-                  placeholder="Horror, Co-op, Multiplayer"
+                  placeholder="Weitere eigene Tags..."
                 >
               </label>
             </div>
