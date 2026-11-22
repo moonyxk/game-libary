@@ -1,5 +1,8 @@
 # Local and deployment setup
 
+For the wider project map, see the [documentation index](./README.md).
+Troubleshooting hints are collected in [Troubleshooting](./TROUBLESHOOTING.md).
+
 ## Environment
 
 `.env` is local-only and ignored by Git. Start from the checked-in example:
@@ -64,6 +67,9 @@ Use a Node-capable host and a Supabase project.
 The server uses Supabase's REST API. Keep `SUPABASE_SECRET_KEY` server-only and
 configure it as a protected environment variable in the hosting provider.
 
+See [Data model](./DATA-MODEL.md) for the table, RLS, and atomic-function
+behavior implemented by the migration.
+
 ## GitHub Actions
 
 `.github/workflows/ci.yml` runs for pushes to `main` and pull requests. It
@@ -72,3 +78,7 @@ production build. It does not contain Supabase secrets.
 
 Each implementation milestone is committed separately. Commit messages in this
 project intentionally do not use `Co-authored-by` trailers.
+
+Local checks and change workflows are documented in the
+[development guide](./DEVELOPMENT.md). Future coding agents and human
+contributors should also read the [AI and contributor guide](./AI-CONTRIBUTOR-GUIDE.md).

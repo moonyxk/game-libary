@@ -41,6 +41,12 @@ No Google or Twitch user login is exposed.
 The two `demo.romm.app-DESIGN*.md` files are design references only and do not
 contain copied RomM application code.
 
+## Documentation
+
+See the [maintainer documentation](./docs/README.md) for architecture, API
+contracts, the Supabase data model, development conventions, troubleshooting,
+and guidance for future human or AI contributors.
+
 ## Deployment
 
 Use a Node-capable host. Configure the Supabase values from `.env.example` in
