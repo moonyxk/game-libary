@@ -3,5 +3,9 @@ import { listGames } from '../../repositories/games'
 
 export default defineEventHandler(async (event) => {
   const query = await getValidatedQuery(event, gameListQuerySchema.parse)
-  return listGames(query)
+  try {
+    return await listGames(query)
+  } catch (error) {
+    throwDatabaseUnavailable(error)
+  }
 })

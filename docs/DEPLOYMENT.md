@@ -25,23 +25,24 @@ password. To invalidate all active admin sessions, rotate both
 
 ## Local PostgreSQL
 
-The ignored local `.env` is intended for development and can point to a local
-PostgreSQL database named `game_library`. For example, with Docker:
+The ignored local `.env` is intended for development and points to the
+PostgreSQL database named `game_library`. The repository includes `compose.yaml`;
+start Docker Desktop and then run:
 
 ```bash
-docker run --name game-library-postgres \
-  -e POSTGRES_PASSWORD=postgres \
-  -e POSTGRES_DB=game_library \
-  -p 5432:5432 \
-  -d postgres:16
+pnpm db:up
 ```
 
-Apply the schema and start Nuxt:
+This starts PostgreSQL 16 and waits for its health check. Apply the schema and
+start Nuxt:
 
 ```bash
 pnpm db:migrate
 pnpm dev
 ```
+
+Use `pnpm db:logs` for container diagnostics and `pnpm db:down` to stop it.
+The data remains in the `game-library-postgres` Docker volume.
 
 Steam and Roblox previews require no API keys. IGDB is optional; without its
 credentials, the rest of the application remains available.

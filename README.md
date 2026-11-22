@@ -8,18 +8,22 @@ platforms, and manage games backed by PostgreSQL.
 
 - Node.js 22 or newer
 - pnpm 11
-- PostgreSQL
+- PostgreSQL, either local or through the included Docker Compose file
 
 ## Setup
 
-Copy `.env.example` to `.env`, fill in the database and password settings, then
-run:
+Copy `.env.example` to `.env`, fill in the password settings, then run:
 
 ```bash
 pnpm install
+pnpm db:up
 pnpm db:migrate
 pnpm dev
 ```
+
+`pnpm db:up` waits until the included PostgreSQL 16 container is healthy. If
+Docker is not running, start Docker Desktop first or point
+`NUXT_DATABASE_URL` at another PostgreSQL instance.
 
 Steam and Roblox metadata work without IGDB. Set `NUXT_IGDB_CLIENT_ID` and
 `NUXT_IGDB_CLIENT_SECRET` to enable the optional IGDB search.
@@ -37,6 +41,9 @@ No Google or Twitch user login is exposed.
 - `pnpm db:check` — validate migration files
 - `pnpm db:generate` — generate a Drizzle migration
 - `pnpm db:migrate` — apply migrations
+- `pnpm db:up` — start the local PostgreSQL container
+- `pnpm db:down` — stop the local PostgreSQL container
+- `pnpm db:logs` — follow PostgreSQL container logs
 
 The two `demo.romm.app-DESIGN*.md` files are design references only and do not
 contain copied RomM application code.

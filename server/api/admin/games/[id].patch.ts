@@ -6,7 +6,12 @@ export default defineEventHandler(async (event) => {
   await requireAdmin(event)
   const id = z.uuid().parse(getRouterParam(event, 'id'))
   const input = await readValidatedBody(event, updateGameSchema.parse)
-  const game = await updateGame(id, input)
+  let game
+  try {
+    game = await updateGame(id, input)
+  } catch (error) {
+    throwDatabaseUnavailable(error)
+  }
 
   if (!game) {
     throw createError({ status: 404, statusText: 'Game not found.' })
