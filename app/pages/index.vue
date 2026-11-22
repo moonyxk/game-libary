@@ -347,36 +347,5 @@ function closeSearch() {
       icon="i-lucide-list-plus"
     />
 
-    <section id="platforms" class="platform-section" aria-labelledby="platform-heading">
-      <header class="section-heading">
-        <div class="shelf-title">
-          <UIcon name="i-lucide-gamepad-2" aria-hidden="true" />
-          <h2 id="platform-heading">Platforms</h2>
-          <span class="section-count">2</span>
-        </div>
-      </header>
-      <div class="platform-card-grid">
-        <NuxtLink class="platform-card" to="/?platform=steam">
-          <span class="platform-card-icon steam-platform">
-            <UIcon name="i-simple-icons-steam" />
-          </span>
-          <span class="platform-card-copy">
-            <strong>Steam</strong>
-            <small>{{ steamCount }} {{ steamCount === 1 ? 'game' : 'games' }}</small>
-          </span>
-          <span class="platform-card-status" aria-label="Available" />
-        </NuxtLink>
-        <NuxtLink class="platform-card" to="/?platform=roblox">
-          <span class="platform-card-icon roblox-platform">
-            <span class="roblox-mark" aria-hidden="true" />
-          </span>
-          <span class="platform-card-copy">
-            <strong>Roblox</strong>
-            <small>{{ robloxCount }} {{ robloxCount === 1 ? 'game' : 'games' }}</small>
-          </span>
-          <span class="platform-card-status" aria-label="Available" />
-        </NuxtLink>
-      </div>
-    </section>
   </section>
 </template>
