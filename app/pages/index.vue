@@ -10,9 +10,11 @@ interface TagOption {
 
 const route = useRoute()
 const router = useRouter()
-const platform = computed<GamePlatform>(() =>
-  route.query.platform === 'roblox' ? 'roblox' : 'steam',
-)
+const platform = computed<GamePlatform>(() => {
+  if (route.query.platform === 'roblox') return 'roblox'
+  if (route.query.platform === 'website') return 'website'
+  return 'steam'
+})
 const sort = computed(() =>
   typeof route.query.sort === 'string' ? route.query.sort : 'newest',
 )
@@ -39,9 +41,9 @@ const query = computed(() => ({
   platform: platform.value,
   query: typeof route.query.query === 'string' ? route.query.query : '',
   tag: selectedTag.value || undefined,
-  sort: sort.value,
+  sort: platform.value === 'website' ? 'title' : sort.value,
   page: page.value,
-  limit: 24,
+  limit: platform.value === 'website' ? 60 : 24,
 }))
 
 const { data, pending, error, refresh } = await useFetch<PaginatedGames>(
@@ -51,15 +53,22 @@ const { data, pending, error, refresh } = await useFetch<PaginatedGames>(
     watch: [query],
   },
 )
-const { data: tags } = await useFetch<TagOption[]>('/api/tags')
-const { data: steamCollection } = await useFetch<PaginatedGames>('/api/games', {
-  key: 'dashboard-steam-games',
-  query: { platform: 'steam', sort: 'newest', page: 1, limit: 60 },
-})
-const { data: robloxCollection } = await useFetch<PaginatedGames>('/api/games', {
-  key: 'dashboard-roblox-games',
-  query: { platform: 'roblox', sort: 'newest', page: 1, limit: 60 },
-})
+const { data: tags, execute: loadTags } = await useFetch<TagOption[]>(
+  '/api/tags',
+  { immediate: platform.value !== 'website' },
+)
+const { data: steamCollection, execute: loadSteamCollection } =
+  await useFetch<PaginatedGames>('/api/games', {
+    key: 'dashboard-steam-games',
+    query: { platform: 'steam', sort: 'newest', page: 1, limit: 60 },
+    immediate: platform.value !== 'website',
+  })
+const { data: robloxCollection, execute: loadRobloxCollection } =
+  await useFetch<PaginatedGames>('/api/games', {
+    key: 'dashboard-roblox-games',
+    query: { platform: 'roblox', sort: 'newest', page: 1, limit: 60 },
+    immediate: platform.value !== 'website',
+  })
 const steamCount = computed(() => steamCollection.value?.total ?? 0)
 const robloxCount = computed(() => robloxCollection.value?.total ?? 0)
 const totalCount = computed(() => steamCount.value + robloxCount.value)
@@ -128,9 +137,20 @@ const allGamesTagOptions = computed(() => [
   })) ?? []),
 ])
 
+watch(platform, (value, previous) => {
+  if (value === 'website' || previous !== 'website') return
+  void loadTags()
+  void loadSteamCollection()
+  void loadRobloxCollection()
+})
+
 useSeoMeta({
-  title: 'Library',
-  description: 'Browse the curated Steam and Roblox game library.',
+  title: computed(() => platform.value === 'website' ? 'Websites' : 'Library'),
+  description: computed(() =>
+    platform.value === 'website'
+      ? 'Browse the curated website collection.'
+      : 'Browse the curated Steam and Roblox game library.',
+  ),
 })
 
 watch(searchText, (value) => {
@@ -138,6 +158,13 @@ watch(searchText, (value) => {
   searchTimer = setTimeout(() => {
     void setQuery({ query: value || undefined, page: undefined })
   }, 300)
+})
+
+watch(() => route.query.query, (value) => {
+  const next = typeof value === 'string' ? value : ''
+  if (searchText.value !== next) {
+    searchText.value = next
+  }
 })
 
 watch(searchOpen, (value) => {
@@ -232,7 +259,18 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
 
 <template>
   <section class="library-page">
-    <Transition name="search-panel">
+    <LibraryWebsiteCollection
+      v-if="platform === 'website'"
+      v-model:search="searchText"
+      :websites="data?.items ?? []"
+      :total="data?.total ?? 0"
+      :pending="pending"
+      :error="Boolean(error)"
+      @refresh="refresh()"
+    />
+
+    <template v-else>
+      <Transition name="search-panel">
       <section
         v-if="searchOpen"
         ref="searchPanel"
@@ -478,32 +516,33 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
       />
     </section>
 
-    <nav
-      v-if="data && data.total > data.limit"
-      class="pagination"
-      aria-label="Game pages"
-    >
-      <UButton
-        color="neutral"
-        variant="outline"
-        :disabled="page <= 1"
-        icon="i-lucide-arrow-left"
-        @click="setQuery({ page: page - 1 })"
+      <nav
+        v-if="data && data.total > data.limit"
+        class="pagination"
+        aria-label="Game pages"
       >
-        Previous
-      </UButton>
-      <span>Page {{ page }}</span>
-      <UButton
-        color="neutral"
-        variant="outline"
-        trailing
-        :disabled="!data.hasMore"
-        icon="i-lucide-arrow-right"
-        @click="setQuery({ page: page + 1 })"
-      >
-        Next
-      </UButton>
-    </nav>
+        <UButton
+          color="neutral"
+          variant="outline"
+          :disabled="page <= 1"
+          icon="i-lucide-arrow-left"
+          @click="setQuery({ page: page - 1 })"
+        >
+          Previous
+        </UButton>
+        <span>Page {{ page }}</span>
+        <UButton
+          color="neutral"
+          variant="outline"
+          trailing
+          :disabled="!data.hasMore"
+          icon="i-lucide-arrow-right"
+          @click="setQuery({ page: page + 1 })"
+        >
+          Next
+        </UButton>
+      </nav>
+    </template>
 
   </section>
 </template>

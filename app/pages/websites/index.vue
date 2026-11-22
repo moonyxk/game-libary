@@ -1,5 +1,8 @@
 <script setup lang="ts">
-await navigateTo('/website', { replace: true, redirectCode: 308 })
+await navigateTo(
+  { path: '/', query: { platform: 'website' } },
+  { replace: true, redirectCode: 308 },
+)
 </script>
 
 <template>
