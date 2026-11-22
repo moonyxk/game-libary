@@ -98,14 +98,23 @@ const isCachedCollection = computed(
     && sort.value === 'newest',
 )
 const recommendedGames = computed(() =>
-  isCachedCollection.value
-    ? activeCollection.value?.items.slice(0, 15) ?? []
-    : data.value?.items.slice(0, 15) ?? [],
+  activeCollection.value?.items.slice(0, 15) ?? [],
 )
 const recommendedCount = computed(() =>
+  activeCollection.value?.total ?? 0,
+)
+const allGames = computed(() =>
+  isCachedCollection.value
+    ? activeCollection.value?.items.slice(0, 24) ?? []
+    : data.value?.items ?? [],
+)
+const allGamesCount = computed(() =>
   isCachedCollection.value
     ? activeCollection.value?.total ?? 0
     : data.value?.total ?? 0,
+)
+const allGamesSort = computed(() =>
+  sort.value === 'title' ? 'title' : 'newest',
 )
 
 useSeoMeta({
@@ -400,6 +409,65 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
       "
     />
 
+    <section
+      v-if="!error && (!pending || allGames.length)"
+      id="all-games"
+      class="recent-list all-games-list"
+      aria-labelledby="all-games-heading"
+    >
+      <header class="shelf-heading">
+        <div class="shelf-title">
+          <UIcon name="i-lucide-library-big" aria-hidden="true" />
+          <h2 id="all-games-heading">All Games</h2>
+          <span class="section-count">{{ allGamesCount }}</span>
+        </div>
+        <div class="all-games-controls">
+          <label class="compact-select">
+            <span class="sr-only">Sort all games</span>
+            <UIcon name="i-lucide-arrow-up-down" />
+            <select
+              :value="allGamesSort"
+              aria-label="Sort all games"
+              @change="changeSort"
+            >
+              <option value="newest">Recently added</option>
+              <option value="title">Name</option>
+            </select>
+            <UIcon name="i-lucide-chevron-down" />
+          </label>
+          <label class="compact-select">
+            <span class="sr-only">Filter all games by tag</span>
+            <UIcon name="i-lucide-tags" />
+            <select
+              :value="selectedTag"
+              aria-label="Filter all games by tag"
+              @change="changeTag"
+            >
+              <option value="">All tags</option>
+              <option
+                v-for="item in tags"
+                :key="item.id"
+                :value="item.normalizedName"
+              >
+                {{ item.name }}
+              </option>
+            </select>
+            <UIcon name="i-lucide-chevron-down" />
+          </label>
+        </div>
+      </header>
+      <div v-if="allGames.length" class="all-games-grid">
+        <div v-for="game in allGames" :key="game.id" class="all-games-card">
+          <GamesGameCard :game="game" compact />
+        </div>
+      </div>
+      <LibraryEmptyState
+        v-else
+        title="No matching games"
+        description="Try another tag or clear the active filter."
+      />
+    </section>
+
     <nav
       v-if="data && data.total > data.limit"
       class="pagination"
@@ -426,42 +494,6 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
         Next
       </UButton>
     </nav>
-
-    <section
-      v-if="activeCollection?.items.length"
-      id="recent"
-      class="recent-list"
-      aria-labelledby="recent-list-heading"
-    >
-      <header class="shelf-heading">
-        <div class="shelf-title">
-          <UIcon name="i-lucide-list-plus" aria-hidden="true" />
-          <h2 id="recent-list-heading">Recently added</h2>
-          <span class="section-count">{{ activeCollection.total }}</span>
-        </div>
-      </header>
-      <ul>
-        <li v-for="game in activeCollection.items.slice(0, 15)" :key="game.id">
-          <NuxtLink :to="`/games/${game.id}`">
-            <LibraryGameArtwork
-              :src="game.coverImageUrl"
-              :alt="`Artwork for ${game.title}`"
-              variant="thumbnail"
-            />
-            <span class="recent-game-copy">
-              <strong>{{ game.title }}</strong>
-              <small>
-                {{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}
-                <template v-if="game.tags.length">
-                  · {{ game.tags.slice(0, 2).map(tag => tag.name).join(' · ') }}
-                </template>
-              </small>
-            </span>
-            <UIcon name="i-lucide-arrow-up-right" />
-          </NuxtLink>
-        </li>
-      </ul>
-    </section>
 
   </section>
 </template>

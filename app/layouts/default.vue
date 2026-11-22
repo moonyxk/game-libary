@@ -134,6 +134,7 @@ onBeforeUnmount(() => {
             @click="toggleRecommended"
           >
             <UIcon name="i-lucide-lightbulb" />
+            <span>Recommended</span>
           </button>
           <button
             class="header-search-button nav-theme-button"
