@@ -3232,11 +3232,32 @@ body {
 .library-page > .shelf-skeleton {
   margin: 0;
   padding: 48px var(--romm-gutter);
+  animation: romm-skeleton-enter 0.2s var(--romm-ease) both;
 }
 
 .skeleton-card {
   width: clamp(238px, 22.8vw, 326px);
   flex-basis: clamp(238px, 22.8vw, 326px);
+  animation: none;
+}
+
+.skeleton-card > * {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-card > *::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 25%,
+    rgb(255 255 255 / 42%) 44%,
+    transparent 63%
+  );
+  content: "";
+  transform: translateX(-110%);
+  animation: romm-skeleton-shimmer 1.35s var(--romm-ease) infinite;
 }
 
 .skeleton-cover {
@@ -3436,6 +3457,21 @@ body {
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1) rotate(0);
+  }
+}
+
+@keyframes romm-skeleton-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes romm-skeleton-shimmer {
+  to {
+    transform: translateX(110%);
   }
 }
 
@@ -4131,5 +4167,9 @@ body,
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
+  }
+
+  .skeleton-card > *::after {
+    animation: none !important;
   }
 }

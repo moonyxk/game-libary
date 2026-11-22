@@ -57,21 +57,6 @@ const { data: robloxCollection } = await useFetch<PaginatedGames>('/api/games', 
   key: 'dashboard-roblox-games',
   query: { platform: 'roblox', sort: 'newest', page: 1, limit: 60 },
 })
-const recentQuery = computed(() => ({
-  platform: platform.value,
-  sort: 'newest',
-  page: 1,
-  limit: 15,
-}))
-const { data: recentCollection } = await useFetch<PaginatedGames>(
-  '/api/games',
-  {
-    key: 'dashboard-recent-games',
-    query: recentQuery,
-    watch: [recentQuery],
-  },
-)
-
 const steamCount = computed(() => steamCollection.value?.total ?? 0)
 const robloxCount = computed(() => robloxCollection.value?.total ?? 0)
 const totalCount = computed(() => steamCount.value + robloxCount.value)
@@ -105,7 +90,23 @@ const spotlightGame = computed(() => {
   if (!allGames.value.length) return undefined
   return allGames.value[spotlightIndex.value % allGames.value.length]
 })
-const recommendedGames = computed(() => data.value?.items.slice(0, 15) ?? [])
+const isCachedCollection = computed(
+  () =>
+    page.value === 1
+    && !query.value.query
+    && !selectedTag.value
+    && sort.value === 'newest',
+)
+const recommendedGames = computed(() =>
+  isCachedCollection.value
+    ? activeCollection.value?.items.slice(0, 15) ?? []
+    : data.value?.items.slice(0, 15) ?? [],
+)
+const recommendedCount = computed(() =>
+  isCachedCollection.value
+    ? activeCollection.value?.total ?? 0
+    : data.value?.total ?? 0,
+)
 
 useSeoMeta({
   title: 'Library',
@@ -314,7 +315,7 @@ function closeSearch() {
       </article>
     </div>
 
-    <div v-if="error" class="error-state" role="alert">
+    <div v-if="error && !recommendedGames.length" class="error-state" role="alert">
       <UIcon name="i-lucide-circle-alert" />
       <div>
         <h2>The library could not be loaded.</h2>
@@ -325,7 +326,11 @@ function closeSearch() {
       </UButton>
     </div>
 
-    <div v-else-if="pending" class="shelf-skeleton" aria-label="Loading games">
+    <div
+      v-else-if="pending && !recommendedGames.length"
+      class="shelf-skeleton"
+      aria-label="Loading games"
+    >
       <div v-for="index in 6" :key="index" class="skeleton-card">
         <USkeleton class="skeleton-cover" />
         <USkeleton class="h-4 w-3/4" />
@@ -339,7 +344,7 @@ function closeSearch() {
       :games="recommendedGames"
       title="Recommended for you"
       heading-id="recommended-shelf-heading"
-      :count="data?.total ?? 0"
+      :count="recommendedCount"
       icon="i-lucide-lightbulb"
     />
 
@@ -381,13 +386,13 @@ function closeSearch() {
     </nav>
 
     <LibraryGameShelf
-      v-if="recentCollection?.items.length"
+      v-if="activeCollection?.items.length"
       id="recent"
       :key="`recent-${platform}`"
-      :games="recentCollection.items"
+      :games="activeCollection.items.slice(0, 15)"
       title="Recently added"
       heading-id="recent-shelf-heading"
-      :count="recentCollection.total"
+      :count="activeCollection.total"
       icon="i-lucide-list-plus"
     />
 
