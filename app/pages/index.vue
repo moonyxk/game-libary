@@ -116,6 +116,17 @@ const allGamesCount = computed(() =>
 const allGamesSort = computed(() =>
   sort.value === 'title' ? 'title' : 'newest',
 )
+const allGamesSortOptions = [
+  { label: 'Recently added', value: 'newest' },
+  { label: 'Name', value: 'title' },
+]
+const allGamesTagOptions = computed(() => [
+  { label: 'All tags', value: '' },
+  ...(tags.value?.map(item => ({
+    label: item.name,
+    value: item.normalizedName,
+  })) ?? []),
+])
 
 useSeoMeta({
   title: 'Library',
@@ -160,11 +171,21 @@ function changeSort(event: Event) {
   })
 }
 
+function setSort(value: string) {
+  if (value === 'newest' || value === 'title') {
+    void setQuery({ sort: value, page: undefined })
+  }
+}
+
 function changeTag(event: Event) {
   void setQuery({
     tag: (event.target as HTMLSelectElement).value || undefined,
     page: undefined,
   })
+}
+
+function setTag(value: string) {
+  void setQuery({ tag: value || undefined, page: undefined })
 }
 
 function rerollSpotlight() {
@@ -422,38 +443,20 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
           <span class="section-count">{{ allGamesCount }}</span>
         </div>
         <div class="all-games-controls">
-          <label class="compact-select">
-            <span class="sr-only">Sort all games</span>
-            <UIcon name="i-lucide-arrow-up-down" />
-            <select
-              :value="allGamesSort"
-              aria-label="Sort all games"
-              @change="changeSort"
-            >
-              <option value="newest">Recently added</option>
-              <option value="title">Name</option>
-            </select>
-            <UIcon name="i-lucide-chevron-down" />
-          </label>
-          <label class="compact-select">
-            <span class="sr-only">Filter all games by tag</span>
-            <UIcon name="i-lucide-tags" />
-            <select
-              :value="selectedTag"
-              aria-label="Filter all games by tag"
-              @change="changeTag"
-            >
-              <option value="">All tags</option>
-              <option
-                v-for="item in tags"
-                :key="item.id"
-                :value="item.normalizedName"
-              >
-                {{ item.name }}
-              </option>
-            </select>
-            <UIcon name="i-lucide-chevron-down" />
-          </label>
+          <LibraryCompactSelect
+            label="Sort all games"
+            icon="i-lucide-arrow-up-down"
+            :model-value="allGamesSort"
+            :options="allGamesSortOptions"
+            @update:model-value="setSort"
+          />
+          <LibraryCompactSelect
+            label="Filter all games by tag"
+            icon="i-lucide-tags"
+            :model-value="selectedTag"
+            :options="allGamesTagOptions"
+            @update:model-value="setTag"
+          />
         </div>
       </header>
       <div v-if="allGames.length" class="all-games-grid">

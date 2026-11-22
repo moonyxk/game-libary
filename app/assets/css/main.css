@@ -4656,6 +4656,9 @@ body,
 }
 
 .nav-recommendation-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: auto;
   gap: 6px;
   padding: 0 10px;
@@ -4759,5 +4762,202 @@ body,
   .all-games-card {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
+  }
+}
+
+/* Fully styled All Games dropdown menus. */
+
+.compact-select {
+  position: relative;
+  display: block;
+  width: auto;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.compact-select:focus-within,
+.compact-select:hover,
+.dark .compact-select,
+.dark .compact-select:hover,
+.dark .compact-select:focus-within {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.compact-select-trigger {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--library-border) 86%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--library-surface) 76%, transparent);
+  color: var(--library-ink);
+  font-size: 10.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.18s var(--romm-ease),
+    background-color 0.18s var(--romm-ease),
+    box-shadow 0.18s var(--romm-ease),
+    transform 0.18s var(--romm-ease);
+}
+
+.compact-select-trigger:hover {
+  border-color: color-mix(in srgb, var(--library-accent) 38%, var(--library-border));
+  background: var(--library-surface);
+  transform: translateY(-1px);
+}
+
+.compact-select-trigger:focus-visible,
+.compact-select:has(.compact-select-menu) .compact-select-trigger {
+  border-color: color-mix(in srgb, var(--library-accent) 58%, var(--library-border));
+  box-shadow: 0 0 0 3px var(--library-accent-soft);
+  outline: 0;
+}
+
+.compact-select-trigger > .icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--library-muted);
+}
+
+.compact-select-chevron {
+  margin-left: auto;
+  transition: transform 0.2s var(--romm-spring);
+}
+
+.compact-select-chevron.open {
+  transform: rotate(180deg);
+}
+
+.compact-select-menu {
+  position: absolute;
+  z-index: 130;
+  top: 38px;
+  right: 0;
+  display: flex;
+  width: max(100%, 178px);
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px;
+  overflow-y: auto;
+  border: 1px solid color-mix(in srgb, var(--library-border) 90%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--library-surface) 96%, transparent);
+  box-shadow:
+    0 12px 36px rgb(0 0 0 / 18%),
+    0 2px 8px rgb(0 0 0 / 10%);
+  backdrop-filter: blur(18px);
+  transform-origin: top right;
+  scrollbar-width: thin;
+}
+
+.compact-select-menu [role="option"] {
+  display: flex;
+  min-height: 34px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--library-ink);
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s var(--romm-ease),
+    color 0.15s var(--romm-ease),
+    transform 0.15s var(--romm-ease);
+}
+
+.compact-select-menu [role="option"]:hover,
+.compact-select-menu [role="option"]:focus-visible {
+  background: var(--library-surface-soft);
+  outline: 0;
+}
+
+.compact-select-menu [role="option"]:active {
+  transform: scale(0.985);
+}
+
+.compact-select-menu [role="option"].selected {
+  background: var(--library-accent-soft);
+  color: var(--library-accent);
+  font-weight: 700;
+}
+
+.compact-select-menu [role="option"] .icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.compact-menu-enter-active,
+.compact-menu-leave-active {
+  transition:
+    opacity 0.16s var(--romm-ease),
+    transform 0.22s var(--romm-spring);
+}
+
+.compact-menu-enter-from,
+.compact-menu-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+}
+
+.dark .compact-select-trigger {
+  border-color: color-mix(in srgb, var(--library-border) 94%, transparent);
+  background: var(--library-surface-soft);
+}
+
+.dark .compact-select-menu {
+  border-color: var(--library-border);
+  background: color-mix(in srgb, var(--library-surface) 97%, transparent);
+  box-shadow:
+    0 16px 40px rgb(0 0 0 / 42%),
+    0 2px 10px rgb(0 0 0 / 28%);
+}
+
+@media (max-width: 560px) {
+  .nav-recommendation-button {
+    display: inline-flex;
+  }
+
+  .all-games-controls .compact-select {
+    flex: 1;
+  }
+
+  .compact-select-menu {
+    right: auto;
+    left: 0;
+    width: max(100%, 178px);
+  }
+
+  .all-games-controls .compact-select:last-child .compact-select-menu {
+    right: 0;
+    left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compact-select-trigger,
+  .compact-select-chevron,
+  .compact-menu-enter-active,
+  .compact-menu-leave-active {
+    transition-duration: 0.01ms !important;
   }
 }

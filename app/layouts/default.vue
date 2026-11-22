@@ -139,18 +139,21 @@ onBeforeUnmount(() => {
           <button
             class="header-search-button nav-theme-button"
             type="button"
-            :aria-label="
-              `Use ${colorMode.value === 'dark' ? 'light' : 'dark'} mode`
-            "
+            aria-label="Toggle light or dark mode"
             @click="toggleColorMode"
           >
-            <UIcon
-              :name="
-                colorMode.value === 'dark'
-                  ? 'i-lucide-sun'
-                  : 'i-lucide-moon'
-              "
-            />
+            <ClientOnly>
+              <UIcon
+                :name="
+                  colorMode.value === 'dark'
+                    ? 'i-lucide-sun'
+                    : 'i-lucide-moon'
+                "
+              />
+              <template #fallback>
+                <UIcon name="i-lucide-moon" />
+              </template>
+            </ClientOnly>
           </button>
           <button
             class="account-button"
