@@ -137,6 +137,16 @@ onBeforeUnmount(() => {
             <UIcon name="i-lucide-lightbulb" />
             <span>Recommended</span>
           </button>
+          <a
+            href="https://github.com/moonyxk/game-libary"
+            class="header-search-button nav-recommendation-button"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open GitHub repository (opens in a new tab)"
+          >
+            <UIcon name="i-simple-icons-github" />
+            <span>Repo</span>
+          </a>
           <button
             class="header-search-button nav-theme-button"
             type="button"
