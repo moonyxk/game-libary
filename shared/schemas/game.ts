@@ -3,6 +3,11 @@ import { z } from 'zod'
 export const gamePlatformSchema = z.enum(['steam', 'roblox'])
 export const metadataSourceSchema = z.enum(['steam', 'roblox', 'igdb', 'manual'])
 
+const httpsUrlSchema = z.url().max(2_048).refine(
+  (value) => new URL(value).protocol === 'https:',
+  'Only HTTPS URLs are accepted.',
+)
+
 export const tagNameSchema = z
   .string()
   .trim()
@@ -18,8 +23,8 @@ export const gameFieldsSchema = z.object({
     .max(64)
     .regex(/^\d+$/, 'The external ID must be numeric.'),
   title: z.string().trim().min(1).max(180),
-  coverImageUrl: z.url().max(2_048),
-  sourceUrl: z.url().max(2_048),
+  coverImageUrl: httpsUrlSchema,
+  sourceUrl: httpsUrlSchema,
   description: z.string().trim().max(8_000).optional().nullable(),
   tags: z.array(tagNameSchema).max(20).default([]),
   metadataSource: metadataSourceSchema,

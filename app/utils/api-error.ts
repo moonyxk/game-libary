@@ -14,9 +14,7 @@ export function getApiErrorMessage(
   const candidate = error as FetchErrorLike
   return (
     candidate.data?.statusText ||
-    candidate.data?.message ||
     candidate.statusText ||
-    candidate.message ||
     fallback
   )
 }
