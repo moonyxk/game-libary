@@ -3877,3 +3877,171 @@ body {
     padding: 24px var(--romm-gutter) 100px;
   }
 }
+
+/* Motion system: page, platform, content, and theme transitions. */
+
+html,
+body,
+.app-frame,
+.site-header,
+.admin-panel,
+.login-card,
+.library-dashboard > article,
+.account-menu,
+.library-search-panel,
+.mobile-bottom-nav {
+  transition:
+    background-color 0.24s var(--romm-ease),
+    border-color 0.24s var(--romm-ease),
+    color 0.24s var(--romm-ease),
+    box-shadow 0.24s var(--romm-ease);
+}
+
+.page-enter-active,
+.page-leave-active {
+  transition:
+    opacity 0.22s var(--romm-ease),
+    transform 0.28s var(--romm-ease),
+    filter 0.22s var(--romm-ease);
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(2px);
+}
+
+.page-enter-to,
+.page-leave-from {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.997);
+  filter: blur(1px);
+}
+
+.romm-primary-link {
+  position: relative;
+  overflow: hidden;
+}
+
+.romm-primary-link::after {
+  position: absolute;
+  inset: auto 50% 3px;
+  width: 5px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  content: "";
+  opacity: 0;
+  transform: translateX(-50%) scaleX(0);
+  transition:
+    opacity 0.18s var(--romm-ease),
+    transform 0.24s var(--romm-ease);
+}
+
+.romm-primary-link.active::after {
+  opacity: 0.7;
+  transform: translateX(-50%) scaleX(1);
+}
+
+.mobile-bottom-nav a {
+  transition:
+    background-color 0.18s var(--romm-ease),
+    color 0.18s var(--romm-ease),
+    transform 0.2s var(--romm-ease);
+}
+
+.mobile-bottom-nav a.active {
+  transform: translateY(-2px);
+}
+
+.mobile-bottom-nav a.active .icon,
+.mobile-bottom-nav a.active .roblox-mark {
+  animation: romm-tab-pop 0.32s var(--romm-spring) both;
+}
+
+.library-dashboard > article,
+.game-card,
+.admin-panel {
+  will-change: transform;
+}
+
+.library-dashboard > article {
+  animation: romm-widget-enter 0.34s var(--romm-ease) both;
+}
+
+.library-dashboard > article:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.library-dashboard > article:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.admin-panel {
+  animation: romm-panel-enter 0.28s var(--romm-ease) both;
+}
+
+.admin-grid > .editor-panel,
+.admin-grid > .admin-sidebar,
+.manage-panel {
+  animation-delay: 45ms;
+}
+
+.account-menu {
+  transform-origin: top right;
+}
+
+@keyframes romm-widget-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes romm-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes romm-tab-pop {
+  0% {
+    transform: translateY(1px) scale(0.86);
+  }
+  70% {
+    transform: translateY(-1px) scale(1.08);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active,
+  .romm-primary-link,
+  .romm-primary-link::after,
+  .mobile-bottom-nav a,
+  .library-dashboard > article,
+  .admin-panel,
+  .shelf-item {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

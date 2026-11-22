@@ -293,6 +293,7 @@ function closeSearch() {
 
     <LibraryGameShelf
       v-else-if="recommendedGames.length"
+      :key="`${platform}-${page}-${sort}-${selectedTag}-${query.query}`"
       :games="recommendedGames"
       title="Recommended for you"
       heading-id="recommended-shelf-heading"
@@ -340,6 +341,7 @@ function closeSearch() {
     <LibraryGameShelf
       v-if="recentCollection?.items.length"
       id="recent"
+      :key="`recent-${platform}`"
       :games="recentCollection.items"
       title="Recently added"
       heading-id="recent-shelf-heading"

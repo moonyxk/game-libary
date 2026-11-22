@@ -36,6 +36,10 @@ export default defineNuxtConfig({
     },
   },
   app: {
+    pageTransition: {
+      name: 'page',
+      mode: 'out-in',
+    },
     head: {
       titleTemplate: '%s · Game Library',
       meta: [
