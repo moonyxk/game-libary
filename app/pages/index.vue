@@ -31,6 +31,7 @@ const searchPanel = ref<HTMLElement>()
 const searchOpen = computed(() => route.query.panel === 'search')
 const spotlightIndex = ref(0)
 const statsScope = ref<'all' | 'current'>('all')
+const recommendedEnabled = useState('showRecommended', () => true)
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 let focusReturnTarget: HTMLElement | null = null
 
@@ -84,13 +85,10 @@ const statsTagCount = computed(() => {
     ) ?? [],
   ).size
 })
-const allGames = computed(() => [
-  ...(steamCollection.value?.items ?? []),
-  ...(robloxCollection.value?.items ?? []),
-])
 const spotlightGame = computed(() => {
-  if (!allGames.value.length) return undefined
-  return allGames.value[spotlightIndex.value % allGames.value.length]
+  const games = activeCollection.value?.items ?? []
+  if (!games.length) return undefined
+  return games[spotlightIndex.value % games.length]
 })
 const isCachedCollection = computed(
   () =>
@@ -161,8 +159,9 @@ function changeTag(event: Event) {
 }
 
 function rerollSpotlight() {
-  if (allGames.value.length > 1) {
-    spotlightIndex.value = (spotlightIndex.value + 1) % allGames.value.length
+  const games = activeCollection.value?.items ?? []
+  if (games.length > 1) {
+    spotlightIndex.value = (spotlightIndex.value + 1) % games.length
   }
 }
 
@@ -279,7 +278,7 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
           <button
             type="button"
             aria-label="Pick another game"
-            :disabled="allGames.length < 2"
+            :disabled="(activeCollection?.items.length ?? 0) < 2"
             @click="rerollSpotlight"
           >
             <UIcon name="i-lucide-dices" />
@@ -382,7 +381,7 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
     </div>
 
     <LibraryGameShelf
-      v-else-if="recommendedGames.length"
+      v-else-if="recommendedEnabled && recommendedGames.length"
       :key="`${platform}-${page}-${sort}-${selectedTag}-${query.query}`"
       :games="recommendedGames"
       title="Recommended for you"
@@ -392,7 +391,7 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
     />
 
     <LibraryEmptyState
-      v-else
+      v-else-if="recommendedEnabled"
       :title="selectedTag || query.query ? 'No matching games' : 'No games yet'"
       :description="
         selectedTag || query.query
@@ -428,16 +427,41 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
       </UButton>
     </nav>
 
-    <LibraryGameShelf
+    <section
       v-if="activeCollection?.items.length"
       id="recent"
-      :key="`recent-${platform}`"
-      :games="activeCollection.items.slice(0, 15)"
-      title="Recently added"
-      heading-id="recent-shelf-heading"
-      :count="activeCollection.total"
-      icon="i-lucide-list-plus"
-    />
+      class="recent-list"
+      aria-labelledby="recent-list-heading"
+    >
+      <header class="shelf-heading">
+        <div class="shelf-title">
+          <UIcon name="i-lucide-list-plus" aria-hidden="true" />
+          <h2 id="recent-list-heading">Recently added</h2>
+          <span class="section-count">{{ activeCollection.total }}</span>
+        </div>
+      </header>
+      <ul>
+        <li v-for="game in activeCollection.items.slice(0, 15)" :key="game.id">
+          <NuxtLink :to="`/games/${game.id}`">
+            <LibraryGameArtwork
+              :src="game.coverImageUrl"
+              :alt="`Artwork for ${game.title}`"
+              variant="thumbnail"
+            />
+            <span class="recent-game-copy">
+              <strong>{{ game.title }}</strong>
+              <small>
+                {{ game.platform === 'steam' ? 'Steam' : 'Roblox' }}
+                <template v-if="game.tags.length">
+                  · {{ game.tags.slice(0, 2).map(tag => tag.name).join(' · ') }}
+                </template>
+              </small>
+            </span>
+            <UIcon name="i-lucide-arrow-up-right" />
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
 
   </section>
 </template>

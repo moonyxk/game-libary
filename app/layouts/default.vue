@@ -4,6 +4,7 @@ const colorMode = useColorMode()
 const config = useRuntimeConfig()
 const accountOpen = ref(false)
 const showBackToTop = ref(false)
+const recommendedEnabled = useState('showRecommended', () => true)
 
 const activePlatform = computed(() =>
   route.query.platform === 'roblox' ? 'roblox' : 'steam',
@@ -11,7 +12,10 @@ const activePlatform = computed(() =>
 
 function toggleColorMode() {
   colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
-  accountOpen.value = false
+}
+
+function toggleRecommended() {
+  recommendedEnabled.value = !recommendedEnabled.value
 }
 
 function revealSearch() {
@@ -53,9 +57,21 @@ function scrollToTop() {
 }
 
 onMounted(() => {
+  const recommendationPreference = localStorage.getItem(
+    'game-library:recommended',
+  )
+  if (recommendationPreference !== null) {
+    recommendedEnabled.value = recommendationPreference !== 'off'
+  }
+
   document.addEventListener('keydown', handleGlobalKeydown)
   window.addEventListener('scroll', updateBackToTop, { passive: true })
   updateBackToTop()
+})
+
+watch(recommendedEnabled, (value) => {
+  if (!import.meta.client) return
+  localStorage.setItem('game-library:recommended', value ? 'on' : 'off')
 })
 
 onBeforeUnmount(() => {
@@ -107,6 +123,35 @@ onBeforeUnmount(() => {
             <UIcon name="i-lucide-search" />
           </button>
           <button
+            class="header-search-button nav-recommendation-button"
+            type="button"
+            :aria-label="
+              recommendedEnabled
+                ? 'Hide recommendations'
+                : 'Show recommendations'
+            "
+            :aria-pressed="recommendedEnabled"
+            @click="toggleRecommended"
+          >
+            <UIcon name="i-lucide-lightbulb" />
+          </button>
+          <button
+            class="header-search-button nav-theme-button"
+            type="button"
+            :aria-label="
+              `Use ${colorMode.value === 'dark' ? 'light' : 'dark'} mode`
+            "
+            @click="toggleColorMode"
+          >
+            <UIcon
+              :name="
+                colorMode.value === 'dark'
+                  ? 'i-lucide-sun'
+                  : 'i-lucide-moon'
+              "
+            />
+          </button>
+          <button
             class="account-button"
             type="button"
             :aria-expanded="accountOpen"
@@ -121,16 +166,6 @@ onBeforeUnmount(() => {
             <UIcon name="i-lucide-chevron-down" class="account-caret" />
           </button>
           <div v-if="accountOpen" id="account-menu" class="account-menu">
-            <button type="button" @click="toggleColorMode">
-              <UIcon
-                :name="
-                  colorMode.value === 'dark'
-                    ? 'i-lucide-sun'
-                    : 'i-lucide-moon'
-                "
-              />
-              {{ colorMode.value === 'dark' ? 'Light theme' : 'Dark theme' }}
-            </button>
             <NuxtLink to="/admin" @click="accountOpen = false">
               <UIcon name="i-lucide-lock-keyhole" />
               Admin area

@@ -14,6 +14,7 @@ const props = withDefaults(
 
 const failed = ref(false)
 const loaded = ref(false)
+const image = ref<HTMLImageElement>()
 const fallbackLabel = computed(() =>
   props.alt
     .split(/\s+/)
@@ -29,8 +30,17 @@ watch(
   () => {
     failed.value = false
     loaded.value = false
+    nextTick(syncCachedImage)
   },
 )
+
+function syncCachedImage() {
+  if (image.value?.complete && image.value.naturalWidth > 0) {
+    loaded.value = true
+  }
+}
+
+onMounted(syncCachedImage)
 </script>
 
 <template>
@@ -40,6 +50,7 @@ watch(
   >
     <img
       v-if="!failed"
+      ref="image"
       :src="props.src"
       :alt="props.alt"
       :loading="props.loading"
