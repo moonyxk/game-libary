@@ -1,8 +1,8 @@
 # Game Library
 
 A Nuxt 4/Vue 3 application for a public Steam and Roblox game library. Admins can
-sign in with Google or Twitch, preview metadata from the supported platforms, and
-manage games backed by PostgreSQL.
+sign in with the password from `.env`, preview metadata from the supported
+platforms, and manage games backed by PostgreSQL.
 
 ## Requirements
 
@@ -12,7 +12,8 @@ manage games backed by PostgreSQL.
 
 ## Setup
 
-Copy `.env.example` to `.env`, fill in the database and OAuth settings, then run:
+Copy `.env.example` to `.env`, fill in the database and password settings, then
+run:
 
 ```bash
 pnpm install
@@ -23,8 +24,8 @@ pnpm dev
 Steam and Roblox metadata work without IGDB. Set `NUXT_IGDB_CLIENT_ID` and
 `NUXT_IGDB_CLIENT_SECRET` to enable the optional IGDB search.
 
-Admin access is granted only when an OAuth identity exactly matches an entry in
-`NUXT_ADMIN_IDS`, for example `google:<sub>` or `twitch:<id>`.
+Admin access is granted only when the server-side password comparison succeeds.
+No Google or Twitch user login is exposed.
 
 ## Commands
 
@@ -42,5 +43,5 @@ contain copied RomM application code.
 ## Deployment
 
 Use a Node-capable host with access to PostgreSQL. Configure the values from
-`.env.example` in the host, register the provider-specific OAuth callback URLs,
-and run the build plus database migration as part of deployment.
+`.env.example` in the host and run the build plus database migration as part of
+deployment.
