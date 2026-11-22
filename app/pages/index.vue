@@ -29,6 +29,7 @@ const searchText = ref(
 const searchInput = ref<HTMLInputElement>()
 const searchOpen = computed(() => route.query.panel === 'search')
 const spotlightIndex = ref(0)
+const statsScope = ref<'all' | 'current'>('all')
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 
 const query = computed(() => ({
@@ -50,11 +51,11 @@ const { data, pending, error, refresh } = await useFetch<PaginatedGames>(
 const { data: tags } = await useFetch<TagOption[]>('/api/tags')
 const { data: steamCollection } = await useFetch<PaginatedGames>('/api/games', {
   key: 'dashboard-steam-games',
-  query: { platform: 'steam', sort: 'newest', page: 1, limit: 24 },
+  query: { platform: 'steam', sort: 'newest', page: 1, limit: 60 },
 })
 const { data: robloxCollection } = await useFetch<PaginatedGames>('/api/games', {
   key: 'dashboard-roblox-games',
-  query: { platform: 'roblox', sort: 'newest', page: 1, limit: 24 },
+  query: { platform: 'roblox', sort: 'newest', page: 1, limit: 60 },
 })
 const recentQuery = computed(() => ({
   platform: platform.value,
@@ -74,6 +75,28 @@ const { data: recentCollection } = await useFetch<PaginatedGames>(
 const steamCount = computed(() => steamCollection.value?.total ?? 0)
 const robloxCount = computed(() => robloxCollection.value?.total ?? 0)
 const totalCount = computed(() => steamCount.value + robloxCount.value)
+const activeCollection = computed(() =>
+  platform.value === 'steam'
+    ? steamCollection.value
+    : robloxCollection.value,
+)
+const activeLabel = computed(() =>
+  platform.value === 'steam' ? 'Steam' : 'Roblox',
+)
+const statsGameCount = computed(() =>
+  statsScope.value === 'all'
+    ? totalCount.value
+    : activeCollection.value?.total ?? 0,
+)
+const statsTagCount = computed(() => {
+  if (statsScope.value === 'all') return tags.value?.length ?? 0
+
+  return new Set(
+    activeCollection.value?.items.flatMap(item =>
+      item.tags.map(tag => tag.name),
+    ) ?? [],
+  ).size
+})
 const allGames = computed(() => [
   ...(steamCollection.value?.items ?? []),
   ...(robloxCollection.value?.items ?? []),
@@ -254,19 +277,38 @@ function closeSearch() {
       </article>
 
       <article class="dashboard-summary-card dashboard-statistics-card">
-        <div class="widget-heading"><span>Library statistics</span></div>
-        <dl class="summary-list">
+        <div class="widget-heading stats-heading">
+          <span>Library statistics</span>
+          <div class="stats-scope-toggle" aria-label="Statistics scope">
+            <button
+              type="button"
+              :class="{ active: statsScope === 'all' }"
+              :aria-pressed="statsScope === 'all'"
+              @click="statsScope = 'all'"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              :class="{ active: statsScope === 'current' }"
+              :aria-pressed="statsScope === 'current'"
+              @click="statsScope = 'current'"
+            >
+              {{ activeLabel }}
+            </button>
+          </div>
+        </div>
+        <dl
+          :key="`${statsScope}-${platform}`"
+          class="summary-list stats-summary-animate"
+        >
           <div>
             <dt><UIcon name="i-lucide-disc-3" /> Games</dt>
-            <dd>{{ totalCount }}</dd>
-          </div>
-          <div>
-            <dt><UIcon name="i-lucide-gamepad-2" /> Platforms</dt>
-            <dd>{{ Number(steamCount > 0) + Number(robloxCount > 0) }}</dd>
+            <dd>{{ statsGameCount }}</dd>
           </div>
           <div>
             <dt><UIcon name="i-lucide-tags" /> Tags</dt>
-            <dd>{{ tags?.length ?? 0 }}</dd>
+            <dd>{{ statsTagCount }}</dd>
           </div>
         </dl>
       </article>

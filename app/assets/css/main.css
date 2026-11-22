@@ -2613,7 +2613,7 @@ body {
 
 :root {
   --romm-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --romm-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+  --romm-spring: cubic-bezier(0.18, 1.5, 0.32, 1);
   --romm-gutter: 36px;
 }
 
@@ -2991,8 +2991,8 @@ body {
 }
 
 .dashboard-statistics-card .summary-list {
-  gap: 7px;
-  margin: 15px 0 0;
+  gap: 11px;
+  margin: 20px 0 0;
 }
 
 .dashboard-statistics-card .summary-list div {
@@ -3014,6 +3014,59 @@ body {
 
 .summary-list dd {
   font-size: 10.5px;
+}
+
+.stats-heading {
+  height: 22px;
+}
+
+.stats-scope-toggle {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--library-border) 68%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--library-surface) 62%, transparent);
+}
+
+.stats-heading .stats-scope-toggle button {
+  display: inline-flex;
+  width: auto;
+  min-width: 24px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--library-muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  opacity: 1;
+  text-transform: none;
+  transition:
+    background-color 0.18s var(--romm-ease),
+    color 0.18s var(--romm-ease),
+    transform 0.28s var(--romm-spring);
+}
+
+.stats-heading .stats-scope-toggle button:hover:not(.active) {
+  background: var(--library-surface-soft);
+  transform: none;
+}
+
+.stats-heading .stats-scope-toggle button.active {
+  background: var(--library-accent);
+  color: #ffffff;
+  transform: scale(1.03);
+}
+
+.stats-summary-animate {
+  animation: romm-stats-flip 0.38s var(--romm-spring) both;
+  transform-origin: top center;
 }
 
 .content-shelf {
@@ -3116,6 +3169,9 @@ body {
   border-radius: 8px;
   background: #e4e2ef;
   box-shadow: 0 1px 0 rgb(0 0 0 / 8%);
+  transition:
+    box-shadow 0.3s var(--romm-spring),
+    transform 0.36s var(--romm-ease);
 }
 
 .game-cover::after {
@@ -3136,7 +3192,13 @@ body {
 }
 
 .game-card:hover .game-cover img {
-  transform: scale(1.025);
+  transform: scale(1.045) rotate(-0.25deg);
+}
+
+.game-card:hover .game-cover {
+  box-shadow:
+    0 8px 22px rgb(0 0 0 / 14%),
+    0 0 0 1px color-mix(in srgb, var(--library-accent) 18%, transparent);
 }
 
 .game-card-content {
@@ -3365,11 +3427,15 @@ body {
 @keyframes romm-card-enter {
   from {
     opacity: 0;
-    transform: translateY(9px) scale(0.98);
+    transform: translate3d(0, 18px, 0) scale(0.94) rotate(0.4deg);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.012) rotate(-0.12deg);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1) rotate(0);
   }
 }
 
@@ -3900,15 +3966,15 @@ body,
 .page-enter-active,
 .page-leave-active {
   transition:
-    opacity 0.22s var(--romm-ease),
-    transform 0.28s var(--romm-ease),
-    filter 0.22s var(--romm-ease);
+    opacity 0.24s var(--romm-ease),
+    transform 0.34s var(--romm-spring),
+    filter 0.24s var(--romm-ease);
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(10px);
-  filter: blur(2px);
+  transform: translate3d(0, 16px, 0) scale(0.985);
+  filter: blur(3px);
 }
 
 .page-enter-to,
@@ -3920,8 +3986,8 @@ body,
 
 .page-leave-to {
   opacity: 0;
-  transform: translateY(-6px) scale(0.997);
-  filter: blur(1px);
+  transform: translate3d(0, -8px, 0) scale(1.008);
+  filter: blur(2px);
 }
 
 .romm-primary-link {
@@ -4000,11 +4066,32 @@ body,
 @keyframes romm-widget-enter {
   from {
     opacity: 0;
-    transform: translateY(7px);
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.012);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes romm-stats-flip {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+    filter: blur(1.5px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.02);
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -4021,10 +4108,10 @@ body,
 
 @keyframes romm-tab-pop {
   0% {
-    transform: translateY(1px) scale(0.86);
+    transform: translateY(2px) scale(0.76) rotate(-5deg);
   }
-  70% {
-    transform: translateY(-1px) scale(1.08);
+  65% {
+    transform: translateY(-2px) scale(1.16) rotate(2deg);
   }
   100% {
     transform: translateY(0) scale(1);
@@ -4034,6 +4121,7 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .page-enter-active,
   .page-leave-active,
+  .stats-summary-animate,
   .romm-primary-link,
   .romm-primary-link::after,
   .mobile-bottom-nav a,
