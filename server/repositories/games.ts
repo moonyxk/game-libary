@@ -178,6 +178,20 @@ export async function listGames(
   }
 }
 
+export async function listTags() {
+  return useDatabase()
+    .select({
+      id: tags.id,
+      name: tags.name,
+      normalizedName: tags.normalizedName,
+      gameCount: count(gameTags.gameId),
+    })
+    .from(tags)
+    .innerJoin(gameTags, eq(tags.id, gameTags.tagId))
+    .groupBy(tags.id, tags.name, tags.normalizedName)
+    .orderBy(asc(tags.name))
+}
+
 export async function getGame(id: string) {
   const [row] = await useDatabase()
     .select()
