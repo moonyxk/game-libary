@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Game } from '~~/shared/schemas/game'
+import { trackGameClick } from '~~/app/utils/game-click'
 
 withDefaults(defineProps<{
   game: Game
@@ -21,6 +22,7 @@ withDefaults(defineProps<{
       :rel="game.platform === 'website' ? 'noopener noreferrer' : undefined"
       class="game-card-link"
       :aria-label="`Open ${game.title}`"
+      @click="trackGameClick(game.id)"
     >
       <div class="game-cover">
         <LibraryGameArtwork

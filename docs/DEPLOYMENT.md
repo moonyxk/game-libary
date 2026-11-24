@@ -33,7 +33,8 @@ password. To invalidate all active admin sessions, rotate both
 The ignored local `.env` is intended for development and points directly to the
 Supabase project. Apply the files in `supabase/migrations/` in filename order
 inside **Supabase → SQL Editor**. They create the game tables and atomic
-functions, then add `website` as a supported game platform.
+functions, add `website` as a supported game platform, and install the persistent
+click-counter column and atomic increment function.
 
 Start Nuxt normally:
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { GamePlatform, PaginatedGames } from '~~/shared/schemas/game'
+import { trackGameClick } from '~~/app/utils/game-click'
 
 interface TagOption {
   id: string
@@ -52,6 +53,9 @@ const { data, pending, error, refresh } = await useFetch<PaginatedGames>(
     query,
     watch: [query],
   },
+)
+const currentData = computed(() =>
+  data.value?.platform === platform.value ? data.value : undefined,
 )
 const { data: tags, execute: loadTags } = await useFetch<TagOption[]>(
   '/api/tags',
@@ -115,12 +119,12 @@ const recommendedCount = computed(() =>
 const allGames = computed(() =>
   isCachedCollection.value
     ? activeCollection.value?.items.slice(0, 24) ?? []
-    : data.value?.items ?? [],
+    : currentData.value?.items ?? [],
 )
 const allGamesCount = computed(() =>
   isCachedCollection.value
     ? activeCollection.value?.total ?? 0
-    : data.value?.total ?? 0,
+    : currentData.value?.total ?? 0,
 )
 const allGamesSort = computed(() =>
   sort.value === 'title' ? 'title' : 'newest',
@@ -262,9 +266,9 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
     <LibraryWebsiteCollection
       v-if="platform === 'website'"
       v-model:search="searchText"
-      :websites="data?.items ?? []"
-      :total="data?.total ?? 0"
-      :pending="pending"
+      :websites="currentData?.items ?? []"
+      :total="currentData?.total ?? 0"
+      :pending="pending || !currentData"
       :error="Boolean(error)"
       @refresh="refresh()"
     />
@@ -358,6 +362,7 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
             :key="spotlightGame.id"
             :to="`/games/${spotlightGame.id}`"
             class="random-game"
+            @click="trackGameClick(spotlightGame.id)"
           >
             <LibraryGameArtwork
               :src="spotlightGame.coverImageUrl"
@@ -517,7 +522,7 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
     </section>
 
       <nav
-        v-if="data && data.total > data.limit"
+        v-if="currentData && currentData.total > currentData.limit"
         class="pagination"
         aria-label="Game pages"
       >
@@ -535,7 +540,7 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
           color="neutral"
           variant="outline"
           trailing
-          :disabled="!data.hasMore"
+          :disabled="!currentData.hasMore"
           icon="i-lucide-arrow-right"
           @click="setQuery({ page: page + 1 })"
         >

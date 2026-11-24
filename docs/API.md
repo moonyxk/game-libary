@@ -51,6 +51,7 @@ Response:
 interface PaginatedGames {
   items: Game[]
   total: number
+  platform: 'steam' | 'roblox' | 'website' | null
   page: number
   limit: number
   hasMore: boolean
@@ -76,6 +77,11 @@ interface TagCount {
 
 The list is sorted by display name. Counts are generated from `game_tags`, so
 unlinked/orphan tag rows are not exposed.
+
+### `POST /api/games/:id/click`
+
+Atomically increments the persistent click counter for one game or website.
+The response is `{ "clickCount": number }`; an unknown UUID returns 404.
 
 ## Authentication endpoints
 
@@ -220,6 +226,25 @@ Updates mutable game fields:
 
 Deletes the game. Cascading database foreign keys remove its `game_tags` links.
 Success returns 204 with no body. A missing ID returns 404.
+
+### `GET /api/admin/stats`
+
+Returns private all-time click statistics for the admin:
+
+```ts
+interface AdminClickStats {
+  totalClicks: number
+  byPlatform: Record<'steam' | 'roblox' | 'website', number>
+  entries: Array<{
+    id: string
+    title: string
+    platform: 'steam' | 'roblox' | 'website'
+    clickCount: number
+  }>
+}
+```
+
+Entries are sorted by click count in descending order.
 
 ## Failure codes
 

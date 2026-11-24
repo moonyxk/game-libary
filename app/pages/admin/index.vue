@@ -2,6 +2,7 @@
 import {
   createGameSchema,
   updateGameSchema,
+  type AdminClickStats,
   type CreateGameInput,
   type Game,
   type GamePlatform,
@@ -101,6 +102,23 @@ const {
   },
   watch: [platform],
 })
+const {
+  data: clickStats,
+  pending: clickStatsPending,
+  error: clickStatsError,
+  refresh: refreshClickStats,
+} = await useFetch<AdminClickStats>('/api/admin/stats', {
+  immediate: false,
+})
+const clickCountByGameId = computed(() =>
+  new Map(
+    clickStats.value?.entries.map(entry => [entry.id, entry.clickCount]) ?? [],
+  ),
+)
+const topClickedEntries = computed(() =>
+  clickStats.value?.entries.filter(entry => entry.clickCount > 0).slice(0, 5)
+  ?? [],
+)
 
 useSeoMeta({
   title: 'Admin',
@@ -136,7 +154,7 @@ watch(() => form.sourceUrl, (value) => {
 
 watch(isAdmin, async (value) => {
   if (value) {
-    await refreshGames()
+    await Promise.all([refreshGames(), refreshClickStats()])
   }
 }, { immediate: true })
 
@@ -338,7 +356,7 @@ async function removeGame(game: Game) {
     toast.add({
       title: game.platform === 'website' ? 'Website deleted' : 'Game deleted',
     })
-    await refreshGames()
+    await Promise.all([refreshGames(), refreshClickStats()])
   } catch (error) {
     toast.add({
       title: game.platform === 'website'
@@ -348,6 +366,10 @@ async function removeGame(game: Game) {
       color: 'error',
     })
   }
+}
+
+function formatClickCount(value: number) {
+  return new Intl.NumberFormat().format(value)
 }
 </script>
 
@@ -409,6 +431,65 @@ async function removeGame(game: Game) {
     </form>
 
     <template v-else>
+      <section class="admin-panel click-stats-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">All-time activity</p>
+            <h2>Click statistics</h2>
+          </div>
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-refresh-cw"
+            :loading="clickStatsPending"
+            @click="refreshClickStats()"
+          >
+            Refresh
+          </UButton>
+        </div>
+
+        <p v-if="clickStatsError" class="form-error" role="alert">
+          {{ getApiErrorMessage(clickStatsError, 'Click statistics are unavailable.') }}
+        </p>
+        <div v-else-if="clickStatsPending && !clickStats" class="click-stats-grid">
+          <USkeleton v-for="index in 4" :key="index" class="click-stat-skeleton" />
+        </div>
+        <div v-else class="click-stats-content">
+          <dl class="click-stats-grid">
+            <div>
+              <dt>Total clicks</dt>
+              <dd>{{ formatClickCount(clickStats?.totalClicks ?? 0) }}</dd>
+            </div>
+            <div>
+              <dt><UIcon name="i-simple-icons-steam" /> Steam</dt>
+              <dd>{{ formatClickCount(clickStats?.byPlatform.steam ?? 0) }}</dd>
+            </div>
+            <div>
+              <dt><span class="roblox-mark roblox-mark-small" /> Roblox</dt>
+              <dd>{{ formatClickCount(clickStats?.byPlatform.roblox ?? 0) }}</dd>
+            </div>
+            <div>
+              <dt><UIcon name="i-lucide-globe-2" /> Websites</dt>
+              <dd>{{ formatClickCount(clickStats?.byPlatform.website ?? 0) }}</dd>
+            </div>
+          </dl>
+
+          <div class="top-clicks">
+            <h3>Most clicked</h3>
+            <ol v-if="topClickedEntries.length">
+              <li v-for="entry in topClickedEntries" :key="entry.id">
+                <span>
+                  <strong>{{ entry.title }}</strong>
+                  <small>{{ entry.platform === 'website' ? 'Website' : entry.platform }}</small>
+                </span>
+                <b>{{ formatClickCount(entry.clickCount) }}</b>
+              </li>
+            </ol>
+            <p v-else>No clicks have been tracked yet.</p>
+          </div>
+        </div>
+      </section>
+
       <div class="admin-grid">
         <section class="admin-panel editor-panel">
           <div class="panel-heading">
@@ -744,6 +825,10 @@ async function removeGame(game: Game) {
             <div class="manage-copy">
               <strong>{{ game.title }}</strong>
               <span>{{ game.tags.map((tag) => tag.name).join(' · ') || 'No tags' }}</span>
+              <small class="entry-click-count">
+                <UIcon name="i-lucide-mouse-pointer-click" />
+                {{ formatClickCount(clickCountByGameId.get(game.id) ?? 0) }} clicks
+              </small>
             </div>
             <div class="manage-actions">
               <UButton

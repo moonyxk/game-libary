@@ -63,6 +63,11 @@ automatic Google favicon URL as the cover image. Website CRUD therefore uses
 the same atomic game/tag repository and protected admin routes as Steam and
 Roblox.
 
+Game and website actions call `POST /api/games/:id/click`. The endpoint uses an
+atomic Supabase function, so concurrent requests cannot overwrite each other.
+Aggregated click totals and per-entry counts are available only through the
+protected `GET /api/admin/stats` endpoint.
+
 ### Create or edit a game
 
 1. The admin logs in with the server-configured password.
@@ -144,7 +149,7 @@ diagnostics.
 | `app/layouts/default.vue` | Compact ROMM-inspired site shell, Steam/Roblox/Website navigation, theme switch, and admin link |
 | `app/pages/index.vue` | URL-backed dashboard overview, filters, portrait shelves, platform cards, states, and pagination |
 | `app/pages/games/[id].vue` | Artwork-backed public game hero, metadata, actions, states, and SEO |
-| `app/pages/admin/index.vue` | Login, preview, IGDB, preset/custom tags, and CRUD UI using the same visual system |
+| `app/pages/admin/index.vue` | Login, preview, click statistics, IGDB, preset/custom tags, and CRUD UI using the same visual system |
 | `app/components/games/GameCard.vue` | Reusable portrait artwork tile for shelves and future grids |
 | `app/components/library/GameArtwork.vue` | Shared loaded/error artwork renderer with shelf/detail/thumbnail crops |
 | `app/components/library/GameShelf.vue` | Accessible horizontal collection with keyboard-friendly scrolling controls |
@@ -162,7 +167,7 @@ The application has intentionally small process-local state:
 - The IGDB access token cache.
 - Failed admin-login attempt counters.
 
-Game data is durable in Supabase. On a restart, the token and counters are
-rebuilt automatically. Supabase remains the shared state for every application
-instance.
+Game data and click totals are durable in Supabase. On a restart, the token and
+failed-login counters are rebuilt automatically. Supabase remains the shared
+state for every application instance.
 

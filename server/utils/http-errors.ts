@@ -58,7 +58,10 @@ export function throwDatabaseUnavailable(error: unknown): never {
   const candidate = error as DatabaseError
   if (
     candidate.code === 'PGRST205' ||
+    candidate.code === 'PGRST202' ||
+    candidate.code === 'PGRST204' ||
     candidate.code === '42P01' ||
+    candidate.code === '42883' ||
     candidate.message?.includes('schema cache')
   ) {
     throw createError({

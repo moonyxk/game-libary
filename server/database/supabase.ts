@@ -10,6 +10,7 @@ export interface SupabaseGameRow {
   description: string | null
   metadata_source: 'steam' | 'roblox' | 'igdb' | 'manual'
   igdb_id: string | null
+  click_count: number
   created_at: string
   updated_at: string
   game_tags?: Array<{

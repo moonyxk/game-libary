@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Game } from '~~/shared/schemas/game'
+import { trackGameClick } from '~~/app/utils/game-click'
 import { getWebsiteHostname } from '~~/shared/utils/website'
 
 defineProps<{
@@ -98,6 +99,7 @@ onBeforeUnmount(() =>
         target="_blank"
         rel="noopener noreferrer"
         :style="{ '--website-index': index }"
+        @click="trackGameClick(website.id)"
       >
         <LibraryWebsiteFavicon
           :url="website.sourceUrl"

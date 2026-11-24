@@ -1,4 +1,5 @@
 import type {
+  AdminClickStat,
   CreateGameInput,
   Game,
   GameListQuery,
@@ -9,6 +10,7 @@ import {
   normalizeTagName,
   normalizeUniqueTagNames,
 } from '../../shared/utils/provider-reference'
+import { summarizeClickStats } from '../../shared/utils/click-stats'
 import {
   throwSupabaseError,
   useSupabase,
@@ -110,6 +112,7 @@ export async function listGames(
       return {
         items: [],
         total: 0,
+        platform: query.platform ?? null,
         page: query.page,
         limit: query.limit,
         hasMore: false,
@@ -133,6 +136,7 @@ export async function listGames(
   return {
     items: ((data ?? []) as SupabaseGameRow[]).map(toGame),
     total,
+    platform: query.platform ?? null,
     page: query.page,
     limit: query.limit,
     hasMore: offset + (data?.length ?? 0) < total,
@@ -240,4 +244,43 @@ export async function deleteGame(id: string) {
   }
 
   return data?.id ?? null
+}
+
+export async function incrementGameClickCount(id: string) {
+  const { data, error } = await useSupabase().rpc(
+    'increment_game_click_count',
+    { p_game_id: id },
+  )
+
+  if (error) {
+    throwSupabaseError(error)
+  }
+
+  const clickCount = typeof data === 'number' || typeof data === 'string'
+    ? Number(data)
+    : Number.NaN
+  if (!Number.isSafeInteger(clickCount)) {
+    return null
+  }
+
+  return clickCount
+}
+
+export async function getAdminClickStats() {
+  const { data, error } = await useSupabase()
+    .from('games')
+    .select('id,title,platform,click_count')
+
+  if (error) {
+    throwSupabaseError(error)
+  }
+
+  const entries = (data ?? []).map((row): AdminClickStat => ({
+    id: row.id,
+    title: row.title,
+    platform: row.platform as AdminClickStat['platform'],
+    clickCount: Number(row.click_count) || 0,
+  }))
+
+  return summarizeClickStats(entries)
 }

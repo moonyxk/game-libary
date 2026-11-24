@@ -20,9 +20,10 @@ pnpm install
 pnpm dev
 ```
 
-Before the first start, run both files in `supabase/migrations/` in order in the
-target project's Supabase SQL Editor. The secret key stays server-side and is
-never sent to the browser.
+Before the first start, run every file in `supabase/migrations/` in order in the
+target project's Supabase SQL Editor. This includes the migration that creates
+the persistent click counters. The secret key stays server-side and is never
+sent to the browser.
 
 Steam and Roblox metadata work without IGDB. Set `NUXT_IGDB_CLIENT_ID` and
 `NUXT_IGDB_CLIENT_SECRET` to enable the optional IGDB search.

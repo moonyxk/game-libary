@@ -21,6 +21,7 @@ erDiagram
     text description
     metadata_source metadata_source
     varchar igdb_id
+    bigint click_count
     timestamptz created_at
     timestamptz updated_at
   }
@@ -68,6 +69,8 @@ PostgreSQL/RPC failures.
   string to preserve provider IDs without integer overflow assumptions.
 - `cover_image_url` and `source_url` are required.
 - `description` and `igdb_id` are nullable.
+- `click_count` stores the persistent all-time click total and cannot be
+  negative.
 - `created_at` is the insertion time.
 - `updated_at` is changed by the update RPC.
 
@@ -99,6 +102,7 @@ The migration creates:
 - A platform/creation-time index for platform + newest/oldest browsing.
 - A title index for title lookups/order.
 - The database-provided primary-key and normalized-tag uniqueness indexes.
+- A click-count index supports popularity-oriented admin queries.
 
 Text search currently uses PostgREST `ilike` over `title` and `description`.
 At larger data volumes, evaluate a trigram or full-text strategy rather than
@@ -127,6 +131,12 @@ Both functions are `security definer` and execute with an explicit
 `search_path = public`. Public execution is revoked and execution is granted
 only to `service_role`, matching the server-only key used by the application.
 
+### `increment_game_click_count(uuid)`
+
+Atomically increments and returns one entry's counter. The function is also
+`security definer`, exposes no direct table access, and can only be executed by
+the service role.
+
 ## Row-level security
 
 RLS is enabled on `games`, `tags`, and `game_tags`, but no public policies are
@@ -146,6 +156,8 @@ Editor:
 - `supabase/migrations/20261122000000_initial.sql`
 - `supabase/migrations/20261122010000_websites.sql` (adds `website` to the
   existing `game_platform` enum)
+- `supabase/migrations/20261124000000_click_stats.sql` (adds click counters and
+  the atomic increment function)
 
 The migration uses idempotent enum/table/index/function statements where
 appropriate. It is not a substitute for a future ordered migration framework:

@@ -136,9 +136,23 @@ export interface Game {
   updatedAt: string
 }
 
+export interface AdminClickStat {
+  id: string
+  title: string
+  platform: GamePlatform
+  clickCount: number
+}
+
+export interface AdminClickStats {
+  totalClicks: number
+  byPlatform: Record<GamePlatform, number>
+  entries: AdminClickStat[]
+}
+
 export interface PaginatedGames {
   items: Game[]
   total: number
+  platform: GamePlatform | null
   page: number
   limit: number
   hasMore: boolean

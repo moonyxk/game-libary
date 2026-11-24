@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Game, PaginatedGames } from '~~/shared/schemas/game'
+import { trackGameClick } from '~~/app/utils/game-click'
 
 const route = useRoute()
 const copied = ref(false)
@@ -111,6 +112,7 @@ async function copyGameLink() {
               rel="noopener noreferrer"
               color="primary"
               icon="i-lucide-arrow-up-right"
+              @click="trackGameClick(game.id)"
             >
               {{ game.platform === 'website' ? 'Open website' : 'Open original game' }}
             </UButton>
