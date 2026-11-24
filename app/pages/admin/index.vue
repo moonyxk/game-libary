@@ -56,7 +56,11 @@ const {
 } = await useFetch<SessionResponse>('/api/auth/session')
 const isAdmin = computed(() => session.value?.isAdmin === true)
 
+type AdminView = 'overview' | 'editor' | 'library'
+const adminView = ref<AdminView>('overview')
 const platform = ref<GamePlatform>('steam')
+const librarySearch = ref('')
+const librarySort = ref<'newest' | 'title' | 'clicks'>('newest')
 const robloxIdType = ref<'place' | 'universe'>('place')
 const reference = ref('')
 const previewPending = ref(false)
@@ -119,6 +123,32 @@ const topClickedEntries = computed(() =>
   clickStats.value?.entries.filter(entry => entry.clickCount > 0).slice(0, 5)
   ?? [],
 )
+const currentAdminCollection = computed(() =>
+  existingGames.value?.platform === platform.value
+    ? existingGames.value
+    : undefined,
+)
+const managedGames = computed(() => {
+  const search = librarySearch.value.trim().toLocaleLowerCase()
+  const items = (currentAdminCollection.value?.items ?? []).filter(game =>
+    !search
+    || game.title.toLocaleLowerCase().includes(search)
+    || game.tags.some(tag => tag.name.toLocaleLowerCase().includes(search)),
+  )
+
+  if (librarySort.value === 'title') {
+    return items.toSorted((left, right) =>
+      left.title.localeCompare(right.title),
+    )
+  }
+  if (librarySort.value === 'clicks') {
+    return items.toSorted((left, right) =>
+      (clickCountByGameId.value.get(right.id) ?? 0)
+      - (clickCountByGameId.value.get(left.id) ?? 0),
+    )
+  }
+  return items
+})
 
 useSeoMeta({
   title: 'Admin',
@@ -178,6 +208,7 @@ async function login() {
 async function logout() {
   await $fetch('/api/auth/logout', { method: 'POST' })
   await refreshSession()
+  adminView.value = 'overview'
   resetEditor()
 }
 
@@ -258,6 +289,7 @@ function togglePresetTag(tag: string) {
 }
 
 function editGame(game: Game) {
+  adminView.value = 'editor'
   editingGameId.value = game.id
   platform.value = game.platform
   Object.assign(form, {
@@ -294,6 +326,7 @@ function resetEditor() {
 }
 
 async function saveGame() {
+  const wasEditing = Boolean(editingGameId.value)
   savePending.value = true
   try {
     form.tags = tagsInput.value
@@ -329,6 +362,9 @@ async function saveGame() {
 
     resetEditor()
     await refreshGames()
+    if (wasEditing) {
+      adminView.value = 'library'
+    }
   } catch (error) {
     toast.add({
       title: platform.value === 'website'
@@ -370,6 +406,12 @@ async function removeGame(game: Game) {
 
 function formatClickCount(value: number) {
   return new Intl.NumberFormat().format(value)
+}
+
+function openLibraryFor(value: GamePlatform) {
+  platform.value = value
+  librarySearch.value = ''
+  adminView.value = 'library'
 }
 </script>
 
@@ -431,7 +473,44 @@ function formatClickCount(value: number) {
     </form>
 
     <template v-else>
-      <section class="admin-panel click-stats-panel">
+      <nav class="admin-workspace-nav" aria-label="Admin workspace">
+        <button
+          type="button"
+          :class="{ active: adminView === 'overview' }"
+          :aria-current="adminView === 'overview' ? 'page' : undefined"
+          @click="adminView = 'overview'"
+        >
+          <UIcon name="i-lucide-layout-dashboard" />
+          <span>Overview</span>
+        </button>
+        <button
+          type="button"
+          :class="{ active: adminView === 'editor' }"
+          :aria-current="adminView === 'editor' ? 'page' : undefined"
+          @click="adminView = 'editor'"
+        >
+          <UIcon name="i-lucide-square-pen" />
+          <span>{{ editingGameId ? 'Edit entry' : 'Add entry' }}</span>
+        </button>
+        <button
+          type="button"
+          :class="{ active: adminView === 'library' }"
+          :aria-current="adminView === 'library' ? 'page' : undefined"
+          @click="adminView = 'library'"
+        >
+          <UIcon name="i-lucide-library-big" />
+          <span>Library</span>
+          <small>{{ currentAdminCollection?.total ?? 0 }}</small>
+        </button>
+      </nav>
+
+      <Transition name="admin-view" mode="out-in">
+        <div
+          v-if="adminView === 'overview'"
+          key="overview"
+          class="admin-workspace-view"
+        >
+          <section class="admin-panel click-stats-panel">
         <div class="panel-heading">
           <div>
             <p class="eyebrow">All-time activity</p>
@@ -488,9 +567,38 @@ function formatClickCount(value: number) {
             <p v-else>No clicks have been tracked yet.</p>
           </div>
         </div>
-      </section>
+          </section>
 
-      <div class="admin-grid">
+          <section class="admin-panel admin-quick-panel">
+            <div>
+              <p class="eyebrow">Quick access</p>
+              <h2>Open a collection</h2>
+            </div>
+            <div class="admin-quick-actions">
+              <button type="button" @click="openLibraryFor('steam')">
+                <UIcon name="i-simple-icons-steam" />
+                <span>Steam games</span>
+                <UIcon name="i-lucide-arrow-up-right" />
+              </button>
+              <button type="button" @click="openLibraryFor('roblox')">
+                <span class="roblox-mark roblox-mark-small" />
+                <span>Roblox games</span>
+                <UIcon name="i-lucide-arrow-up-right" />
+              </button>
+              <button type="button" @click="openLibraryFor('website')">
+                <UIcon name="i-lucide-globe-2" />
+                <span>Websites</span>
+                <UIcon name="i-lucide-arrow-up-right" />
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <div
+          v-else-if="adminView === 'editor'"
+          key="editor"
+          class="admin-grid admin-workspace-view"
+        >
         <section class="admin-panel editor-panel">
           <div class="panel-heading">
             <div>
@@ -784,7 +892,11 @@ function formatClickCount(value: number) {
         </aside>
       </div>
 
-      <section class="admin-panel manage-panel">
+      <section
+        v-else
+        key="library"
+        class="admin-panel manage-panel admin-workspace-view"
+      >
         <div class="panel-heading">
           <div>
             <p class="eyebrow">Library</p>
@@ -798,18 +910,57 @@ function formatClickCount(value: number) {
             </h2>
           </div>
           <span class="manage-count">
-            {{ existingGames?.total ?? 0 }} entries
+            {{ currentAdminCollection?.total ?? 0 }} entries
           </span>
+        </div>
+
+        <div class="manage-toolbar">
+          <div class="admin-platform-switcher" role="group" aria-label="Collection">
+            <button
+              v-for="value in (['steam', 'roblox', 'website'] as GamePlatform[])"
+              :key="value"
+              type="button"
+              :class="{ active: platform === value }"
+              :disabled="Boolean(editingGameId)"
+              @click="openLibraryFor(value)"
+            >
+              {{ value === 'website' ? 'Websites' : value }}
+            </button>
+          </div>
+          <div class="manage-tools">
+            <label class="manage-search">
+              <UIcon name="i-lucide-search" />
+              <span class="sr-only">Search entries</span>
+              <input
+                v-model="librarySearch"
+                type="search"
+                placeholder="Search title or tag..."
+                autocomplete="off"
+              >
+            </label>
+            <label class="manage-sort">
+              <span class="sr-only">Sort entries</span>
+              <select v-model="librarySort">
+                <option value="newest">Newest</option>
+                <option value="title">Name A–Z</option>
+                <option value="clicks">Most clicked</option>
+              </select>
+              <UIcon name="i-lucide-arrow-up-down" />
+            </label>
+          </div>
         </div>
 
         <p v-if="gamesError" class="form-error" role="alert">
           {{ getApiErrorMessage(gamesError, 'The database-backed game list is unavailable.') }}
         </p>
-        <div v-else-if="gamesPending" class="manage-list">
+        <div
+          v-else-if="gamesPending || !currentAdminCollection"
+          class="manage-list"
+        >
           <USkeleton v-for="index in 4" :key="index" class="h-20 w-full" />
         </div>
-        <div v-else-if="existingGames?.items.length" class="manage-list">
-          <article v-for="game in existingGames.items" :key="game.id">
+        <div v-else-if="managedGames.length" class="manage-list">
+          <article v-for="game in managedGames" :key="game.id">
             <LibraryWebsiteFavicon
               v-if="platform === 'website'"
               :url="game.sourceUrl"
@@ -854,14 +1005,23 @@ function formatClickCount(value: number) {
         </div>
         <LibraryEmptyState
           v-else
-          :title="platform === 'website' ? 'No websites yet' : 'No games in this tab'"
+          :title="
+            librarySearch
+              ? 'No matching entries'
+              : platform === 'website'
+                ? 'No websites yet'
+                : 'No games in this tab'
+          "
           :description="
-            platform === 'website'
-              ? 'Use the editor above to add the first website.'
-              : 'Use the editor above to add the first game.'
+            librarySearch
+              ? 'Try another title or tag.'
+              : platform === 'website'
+                ? 'Open Add entry to create the first website.'
+                : 'Open Add entry to create the first game.'
           "
         />
       </section>
+      </Transition>
     </template>
   </section>
 </template>
