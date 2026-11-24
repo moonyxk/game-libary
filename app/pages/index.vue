@@ -73,6 +73,37 @@ const { data: robloxCollection, execute: loadRobloxCollection } =
     query: { platform: 'roblox', sort: 'newest', page: 1, limit: 60 },
     immediate: platform.value !== 'website',
   })
+const {
+  data: websiteCollection,
+  pending: websiteCollectionPending,
+  error: websiteCollectionError,
+  execute: loadWebsiteCollection,
+  refresh: refreshWebsiteCollection,
+} = await useFetch<PaginatedGames>('/api/games', {
+  key: 'dashboard-website-games',
+  query: { platform: 'website', sort: 'title', page: 1, limit: 60 },
+  immediate: platform.value === 'website',
+})
+const isCachedWebsiteCollection = computed(() =>
+  page.value === 1
+  && !query.value.query
+  && !selectedTag.value,
+)
+const visibleWebsiteCollection = computed(() =>
+  isCachedWebsiteCollection.value
+    ? websiteCollection.value
+    : currentData.value,
+)
+const websitePending = computed(() =>
+  isCachedWebsiteCollection.value
+    ? websiteCollectionPending.value && !websiteCollection.value
+    : pending.value || !currentData.value,
+)
+const websiteError = computed(() =>
+  isCachedWebsiteCollection.value
+    ? websiteCollectionError.value
+    : error.value,
+)
 const steamCount = computed(() => steamCollection.value?.total ?? 0)
 const robloxCount = computed(() => robloxCollection.value?.total ?? 0)
 const totalCount = computed(() => steamCount.value + robloxCount.value)
@@ -142,7 +173,11 @@ const allGamesTagOptions = computed(() => [
 ])
 
 watch(platform, (value, previous) => {
-  if (value === 'website' || previous !== 'website') return
+  if (value === 'website') {
+    void loadWebsiteCollection()
+    return
+  }
+  if (previous !== 'website') return
   void loadTags()
   void loadSteamCollection()
   void loadRobloxCollection()
@@ -230,6 +265,14 @@ function closeSearch() {
   void setQuery({ panel: undefined })
 }
 
+function refreshWebsiteList() {
+  if (isCachedWebsiteCollection.value) {
+    return refreshWebsiteCollection()
+  }
+
+  return refresh()
+}
+
 function handleSearchPanelKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     event.preventDefault()
@@ -266,11 +309,11 @@ function handleSearchPanelKeydown(event: KeyboardEvent) {
     <LibraryWebsiteCollection
       v-if="platform === 'website'"
       v-model:search="searchText"
-      :websites="currentData?.items ?? []"
-      :total="currentData?.total ?? 0"
-      :pending="pending || !currentData"
-      :error="Boolean(error)"
-      @refresh="refresh()"
+      :websites="visibleWebsiteCollection?.items ?? []"
+      :total="visibleWebsiteCollection?.total ?? 0"
+      :pending="websitePending"
+      :error="Boolean(websiteError)"
+      @refresh="refreshWebsiteList()"
     />
 
     <template v-else>
