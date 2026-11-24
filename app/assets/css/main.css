@@ -3949,6 +3949,134 @@ body {
   transform: translateY(-1px);
 }
 
+.game-card-bookmark {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 50%;
+  background: rgb(12 14 20 / 76%);
+  color: #ffffff;
+  opacity: 0;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 20%);
+  text-decoration: none;
+  transform: translateY(-3px);
+  backdrop-filter: blur(8px);
+  transition:
+    opacity 160ms ease,
+    background 160ms ease,
+    transform 160ms var(--romm-ease);
+}
+
+.game-card:hover .game-card-bookmark,
+.game-card:focus-within .game-card-bookmark {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.game-card-bookmark:hover {
+  background: var(--library-accent);
+}
+
+.game-card-bookmark .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.game-card .cover-action {
+  right: 44px;
+}
+
+.detail-bookmark-link {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, var(--library-border) 80%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--library-surface) 80%, transparent);
+  color: var(--library-ink);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms var(--romm-ease),
+    transform 160ms var(--romm-ease);
+}
+
+.detail-bookmark-link:hover {
+  border-color: color-mix(in srgb, var(--library-accent) 42%, var(--library-border));
+  box-shadow: var(--library-shadow-hover);
+  transform: translateY(-1px);
+}
+
+.detail-bookmark-link .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.launcher-bookmark-help {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.launcher-bookmark-help a {
+  display: inline-flex;
+  flex: none;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 0 10px;
+  border: 1px dashed color-mix(in srgb, var(--library-accent) 45%, var(--library-border));
+  border-radius: 9px;
+  color: var(--library-accent);
+  font-size: 10.5px;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: grab;
+}
+
+.launcher-bookmark-help a:active {
+  cursor: grabbing;
+}
+
+.launcher-bookmark-help a span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.launcher-bookmark-help .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.launcher-bookmark-help p {
+  max-width: 430px;
+  margin: 0;
+  color: var(--library-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+@media (hover: none) {
+  .game-card-bookmark {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .detail-icon-action .icon {
   width: 14px;
   height: 14px;
@@ -4052,6 +4180,11 @@ body {
 }
 
 @media (max-width: 860px) {
+  .launcher-bookmark-help {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .romm-detail {
     padding: 18px 14px 110px;
   }

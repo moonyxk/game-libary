@@ -68,6 +68,13 @@ atomic Supabase function, so concurrent requests cannot overwrite each other.
 Aggregated click totals and per-entry counts are available only through the
 protected `GET /api/admin/stats` endpoint.
 
+Every card and detail page can copy or drag a stable `/launch/:id` bookmark.
+The server counts that navigation once and returns either a lightweight
+Steam/Roblox protocol launcher with a timed website fallback or an immediate
+website redirect. Chrome does not expose a cross-browser API for silently
+creating a bookmark, so users copy the URL or drag the visible bookmark link to
+their bookmarks bar.
+
 ### Create or edit a game
 
 1. The admin logs in with the server-configured password.

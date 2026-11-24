@@ -1,13 +1,38 @@
 <script setup lang="ts">
 import type { Game } from '~~/shared/schemas/game'
 import { trackGameClick } from '~~/app/utils/game-click'
+import { getGameLauncherPath } from '~~/shared/utils/game-launch'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   game: Game
   compact?: boolean
 }>(), {
   compact: false,
 })
+const toast = useToast()
+const bookmarkCopied = ref(false)
+
+async function copyLauncherBookmark() {
+  try {
+    const url = new URL(
+      getGameLauncherPath(props.game.id),
+      window.location.origin,
+    )
+    await navigator.clipboard.writeText(url.href)
+    bookmarkCopied.value = true
+    toast.add({
+      title: 'Launcher bookmark copied',
+      description: `Add “Launch ${props.game.title}” in the Chrome bookmark manager and paste the link.`,
+    })
+    window.setTimeout(() => (bookmarkCopied.value = false), 1600)
+  } catch (error) {
+    toast.add({
+      title: 'The launcher link could not be copied',
+      description: error instanceof Error ? error.message : 'Please try again.',
+      color: 'error',
+    })
+  }
+}
 </script>
 
 <template>
@@ -73,5 +98,18 @@ withDefaults(defineProps<{
         </p>
       </div>
     </NuxtLink>
+    <a
+      :href="getGameLauncherPath(game.id)"
+      class="game-card-bookmark"
+      draggable="true"
+      :aria-label="`Add Bookmark for ${game.title}`"
+      :title="`Add Bookmark: drag Launch ${game.title} to the bookmarks bar`"
+      @click.prevent.stop="copyLauncherBookmark"
+    >
+      <UIcon
+        :name="bookmarkCopied ? 'i-lucide-check' : 'i-lucide-bookmark-plus'"
+      />
+      <span class="sr-only">Launch {{ game.title }}</span>
+    </a>
   </article>
 </template>

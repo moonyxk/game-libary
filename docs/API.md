@@ -83,6 +83,20 @@ unlinked/orphan tag rows are not exposed.
 Atomically increments the persistent click counter for one game or website.
 The response is `{ "clickCount": number }`; an unknown UUID returns 404.
 
+### `GET /launch/:id`
+
+Returns a bookmarkable launch page for a game or website. The request increments
+the same persistent click counter, then:
+
+- Steam opens `steam://rungameid/<appId>`.
+- Roblox opens `roblox://placeId=<rootPlaceId>`.
+- If no app protocol is handled after 1.4 seconds, the page opens the stored
+  website URL.
+- Websites redirect immediately to their stored URL after counting the click.
+
+Unknown IDs return 404. The route is marked `no-store` so browser reloads and
+bookmarks remain real measured clicks.
+
 ## Authentication endpoints
 
 ### `POST /api/auth/password`

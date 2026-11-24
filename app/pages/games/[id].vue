@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { Game, PaginatedGames } from '~~/shared/schemas/game'
-import { trackGameClick } from '~~/app/utils/game-click'
+import { getGameLauncherPath } from '~~/shared/utils/game-launch'
 
 const route = useRoute()
+const toast = useToast()
 const copied = ref(false)
+const launcherCopied = ref(false)
 const {
   data: game,
   pending,
@@ -28,6 +30,9 @@ const formattedDate = computed(() => {
   if (!game.value) return ''
   return new Date(game.value.createdAt).toLocaleDateString()
 })
+const launcherPath = computed(() =>
+  game.value ? getGameLauncherPath(game.value.id) : '/',
+)
 
 watchEffect(() => {
   if (game.value) {
@@ -39,9 +44,37 @@ watchEffect(() => {
 })
 
 async function copyGameLink() {
-  await navigator.clipboard.writeText(window.location.href)
-  copied.value = true
-  window.setTimeout(() => (copied.value = false), 1600)
+  try {
+    await navigator.clipboard.writeText(window.location.href)
+    copied.value = true
+    window.setTimeout(() => (copied.value = false), 1600)
+  } catch (error) {
+    toast.add({
+      title: 'The game link could not be copied',
+      description: error instanceof Error ? error.message : 'Please try again.',
+      color: 'error',
+    })
+  }
+}
+
+async function copyLauncherLink() {
+  try {
+    await navigator.clipboard.writeText(
+      new URL(launcherPath.value, window.location.origin).href,
+    )
+    launcherCopied.value = true
+    toast.add({
+      title: 'Bookmark link copied',
+      description: `Open Chrome's bookmark manager, add “Launch ${game.value?.title}”, and paste the link.`,
+    })
+    window.setTimeout(() => (launcherCopied.value = false), 1600)
+  } catch (error) {
+    toast.add({
+      title: 'The launcher bookmark could not be copied',
+      description: error instanceof Error ? error.message : 'Please try again.',
+      color: 'error',
+    })
+  }
 }
 </script>
 
@@ -107,15 +140,26 @@ async function copyGameLink() {
 
           <div class="detail-actions">
             <UButton
-              :to="game.sourceUrl"
+              :to="launcherPath"
               target="_blank"
               rel="noopener noreferrer"
               color="primary"
               icon="i-lucide-arrow-up-right"
-              @click="trackGameClick(game.id)"
             >
-              {{ game.platform === 'website' ? 'Open website' : 'Open original game' }}
+              {{ game.platform === 'website' ? 'Open website' : 'Launch game' }}
             </UButton>
+            <button
+              type="button"
+              class="detail-bookmark-link"
+              @click="copyLauncherLink"
+            >
+              <UIcon
+                :name="
+                  launcherCopied ? 'i-lucide-check' : 'i-lucide-bookmark-plus'
+                "
+              />
+              <span>{{ launcherCopied ? 'Copied' : 'Add Bookmark' }}</span>
+            </button>
             <button
               type="button"
               class="detail-icon-action"
@@ -124,6 +168,21 @@ async function copyGameLink() {
             >
               <UIcon :name="copied ? 'i-lucide-check' : 'i-lucide-link'" />
             </button>
+          </div>
+          <div class="launcher-bookmark-help">
+            <a
+              :href="launcherPath"
+              draggable="true"
+              :aria-label="`Drag Launch ${game.title} to the bookmarks bar`"
+            >
+              <UIcon name="i-lucide-grip-vertical" />
+              <span>Launch {{ game.title }}</span>
+            </a>
+            <p>
+              Drag “Launch {{ game.title }}” to the Chrome bookmarks bar, or
+              click Add Bookmark and paste the copied link in the bookmark
+              manager.
+            </p>
           </div>
         </div>
       </div>
