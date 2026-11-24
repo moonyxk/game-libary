@@ -132,6 +132,14 @@ onBeforeUnmount(() => {
         </nav>
 
         <div class="account-area">
+          <NuxtLink
+            to="/request"
+            class="header-search-button nav-request-button"
+            aria-label="Request a game"
+          >
+            <UIcon name="i-lucide-message-square-plus" />
+            <span>Request game</span>
+          </NuxtLink>
           <button
             v-if="isLibraryRoute"
             class="header-search-button"

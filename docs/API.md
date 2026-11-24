@@ -83,6 +83,24 @@ unlinked/orphan tag rows are not exposed.
 Atomically increments the persistent click counter for one game or website.
 The response is `{ "clickCount": number }`; an unknown UUID returns 404.
 
+### `POST /api/game-requests`
+
+Creates a public Steam or Roblox game request:
+
+```ts
+interface CreateGameRequest {
+  platform: 'steam' | 'roblox'
+  reference: string
+  robloxIdType: 'place' | 'universe'
+  note?: string | null
+}
+```
+
+The reference must be a supported Steam/Roblox ID or store URL. Invalid
+references return 422, existing games or pending duplicates return 409, and
+more than five valid submissions from one detected address in an hour return
+429.
+
 ### `GET /launch/:id`
 
 Returns a bookmarkable launch page for a game or website. The request increments
@@ -259,6 +277,26 @@ interface AdminClickStats {
 ```
 
 Entries are sorted by click count in descending order.
+
+### `GET /api/admin/game-requests`
+
+Returns up to 200 game requests, newest first. Each request contains its
+platform, original reference, normalized external ID, optional note, review
+status, review note, timestamps, and approved game ID.
+
+### `POST /api/admin/game-requests/:id/approve`
+
+Approves a pending request. The server reloads provider metadata, creates the
+game and updates the request in one database transaction. The response contains
+the newly created `game` and `gameRequestId`.
+
+### `POST /api/admin/game-requests/:id/reject`
+
+Rejects a pending request. The optional body is:
+
+```json
+{ "reason": "Optional review note" }
+```
 
 ## Failure codes
 

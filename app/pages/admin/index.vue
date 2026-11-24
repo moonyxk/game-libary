@@ -10,6 +10,10 @@ import {
   type MetadataSource,
   type PaginatedGames,
 } from '~~/shared/schemas/game'
+import type {
+  GameRequest,
+  GameRequestStatus,
+} from '~~/shared/schemas/game-request'
 import { normalizeTagName } from '~~/shared/utils/provider-reference'
 import { getApiErrorMessage } from '~~/app/utils/api-error'
 import { getWebsiteFaviconUrl } from '~~/shared/utils/website'
@@ -56,11 +60,16 @@ const {
 } = await useFetch<SessionResponse>('/api/auth/session')
 const isAdmin = computed(() => session.value?.isAdmin === true)
 
-type AdminView = 'overview' | 'editor' | 'library'
+type AdminView = 'overview' | 'editor' | 'library' | 'requests'
 const adminView = ref<AdminView>('overview')
 const platform = ref<GamePlatform>('steam')
 const librarySearch = ref('')
 const librarySort = ref<'newest' | 'title' | 'clicks'>('newest')
+const requestFilter = ref<GameRequestStatus>('pending')
+const requestAction = ref<{
+  id: string
+  action: 'approve' | 'reject'
+} | null>(null)
 const robloxIdType = ref<'place' | 'universe'>('place')
 const reference = ref('')
 const previewPending = ref(false)
@@ -114,6 +123,14 @@ const {
 } = await useFetch<AdminClickStats>('/api/admin/stats', {
   immediate: false,
 })
+const {
+  data: gameRequests,
+  pending: gameRequestsPending,
+  error: gameRequestsError,
+  refresh: refreshGameRequests,
+} = await useFetch<GameRequest[]>('/api/admin/game-requests', {
+  immediate: false,
+})
 const clickCountByGameId = computed(() =>
   new Map(
     clickStats.value?.entries.map(entry => [entry.id, entry.clickCount]) ?? [],
@@ -149,6 +166,15 @@ const managedGames = computed(() => {
   }
   return items
 })
+const pendingRequestCount = computed(() =>
+  gameRequests.value?.filter(request => request.status === 'pending').length
+  ?? 0,
+)
+const filteredGameRequests = computed(() =>
+  gameRequests.value?.filter(request =>
+    requestFilter.value === request.status,
+  ) ?? [],
+)
 
 useSeoMeta({
   title: 'Admin',
@@ -184,7 +210,11 @@ watch(() => form.sourceUrl, (value) => {
 
 watch(isAdmin, async (value) => {
   if (value) {
-    await Promise.all([refreshGames(), refreshClickStats()])
+    await Promise.all([
+      refreshGames(),
+      refreshClickStats(),
+      refreshGameRequests(),
+    ])
   }
 }, { immediate: true })
 
@@ -413,6 +443,55 @@ function openLibraryFor(value: GamePlatform) {
   librarySearch.value = ''
   adminView.value = 'library'
 }
+
+async function approveRequest(request: GameRequest) {
+  requestAction.value = { id: request.id, action: 'approve' }
+  try {
+    await $fetch(`/api/admin/game-requests/${request.id}/approve`, {
+      method: 'POST',
+    })
+    toast.add({
+      title: 'Game approved',
+      description: 'The request was added to the library.',
+    })
+    await Promise.all([
+      refreshGameRequests(),
+      refreshGames(),
+      refreshClickStats(),
+    ])
+  } catch (error) {
+    toast.add({
+      title: 'The game could not be approved',
+      description: getApiErrorMessage(error),
+      color: 'error',
+    })
+  } finally {
+    requestAction.value = null
+  }
+}
+
+async function rejectRequest(request: GameRequest) {
+  const reason = window.prompt('Optional reason for rejecting this request:')
+  if (reason === null) return
+
+  requestAction.value = { id: request.id, action: 'reject' }
+  try {
+    await $fetch(`/api/admin/game-requests/${request.id}/reject`, {
+      method: 'POST',
+      body: { reason: reason.trim() || null },
+    })
+    toast.add({ title: 'Game request declined' })
+    await refreshGameRequests()
+  } catch (error) {
+    toast.add({
+      title: 'The request could not be declined',
+      description: getApiErrorMessage(error),
+      color: 'error',
+    })
+  } finally {
+    requestAction.value = null
+  }
+}
 </script>
 
 <template>
@@ -502,6 +581,16 @@ function openLibraryFor(value: GamePlatform) {
           <span>Library</span>
           <small>{{ currentAdminCollection?.total ?? 0 }}</small>
         </button>
+        <button
+          type="button"
+          :class="{ active: adminView === 'requests' }"
+          :aria-current="adminView === 'requests' ? 'page' : undefined"
+          @click="adminView = 'requests'"
+        >
+          <UIcon name="i-lucide-inbox" />
+          <span>Requests</span>
+          <small v-if="pendingRequestCount">{{ pendingRequestCount }}</small>
+        </button>
       </nav>
 
       <Transition name="admin-view" mode="out-in">
@@ -588,6 +677,14 @@ function openLibraryFor(value: GamePlatform) {
               <button type="button" @click="openLibraryFor('website')">
                 <UIcon name="i-lucide-globe-2" />
                 <span>Websites</span>
+                <UIcon name="i-lucide-arrow-up-right" />
+              </button>
+              <button type="button" @click="adminView = 'requests'">
+                <UIcon name="i-lucide-inbox" />
+                <span>
+                  Game requests
+                  <b v-if="pendingRequestCount">{{ pendingRequestCount }}</b>
+                </span>
                 <UIcon name="i-lucide-arrow-up-right" />
               </button>
             </div>
@@ -893,7 +990,7 @@ function openLibraryFor(value: GamePlatform) {
       </div>
 
       <section
-        v-else
+        v-else-if="adminView === 'library'"
         key="library"
         class="admin-panel manage-panel admin-workspace-view"
       >
@@ -1019,6 +1116,119 @@ function openLibraryFor(value: GamePlatform) {
                 ? 'Open Add entry to create the first website.'
                 : 'Open Add entry to create the first game.'
           "
+        />
+      </section>
+
+      <section
+        v-else
+        key="requests"
+        class="admin-panel game-requests-panel admin-workspace-view"
+      >
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Community inbox</p>
+            <h2>Game requests</h2>
+          </div>
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-refresh-cw"
+            :loading="gameRequestsPending"
+            @click="refreshGameRequests()"
+          >
+            Refresh
+          </UButton>
+        </div>
+
+        <div class="request-review-tabs" role="group" aria-label="Request status">
+          <button
+            v-for="status in (['pending', 'approved', 'rejected'] as GameRequestStatus[])"
+            :key="status"
+            type="button"
+            :class="{ active: requestFilter === status }"
+            @click="requestFilter = status"
+          >
+            {{ status }}
+            <small>
+              {{ gameRequests?.filter(request => request.status === status).length ?? 0 }}
+            </small>
+          </button>
+        </div>
+
+        <p v-if="gameRequestsError" class="form-error" role="alert">
+          {{ getApiErrorMessage(gameRequestsError, 'Game requests are unavailable.') }}
+        </p>
+        <div
+          v-else-if="gameRequestsPending && !gameRequests"
+          class="request-review-list"
+        >
+          <USkeleton v-for="index in 3" :key="index" class="h-28 w-full" />
+        </div>
+        <div v-else-if="filteredGameRequests.length" class="request-review-list">
+          <article
+            v-for="request in filteredGameRequests"
+            :key="request.id"
+            class="request-review-card"
+          >
+            <div class="request-review-platform">
+              <UIcon
+                v-if="request.platform === 'steam'"
+                name="i-simple-icons-steam"
+              />
+              <span v-else class="roblox-mark roblox-mark-small" />
+              <span>{{ request.platform }}</span>
+            </div>
+            <div class="request-review-copy">
+              <strong>{{ request.reference }}</strong>
+              <span>
+                {{ new Date(request.createdAt).toLocaleString() }}
+                · {{ request.robloxIdType === 'universe' ? 'Universe ID' : 'Place ID' }}
+              </span>
+              <p v-if="request.note">{{ request.note }}</p>
+              <p v-else class="request-no-note">No note included.</p>
+              <p v-if="request.reviewNote" class="request-review-note">
+                Admin note: {{ request.reviewNote }}
+              </p>
+            </div>
+            <div
+              v-if="request.status === 'pending'"
+              class="request-review-actions"
+            >
+              <UButton
+                color="primary"
+                icon="i-lucide-check"
+                :loading="
+                  requestAction?.id === request.id
+                    && requestAction.action === 'approve'
+                "
+                :disabled="Boolean(requestAction)"
+                @click="approveRequest(request)"
+              >
+                Approve & add
+              </UButton>
+              <UButton
+                color="neutral"
+                variant="outline"
+                icon="i-lucide-x"
+                :loading="
+                  requestAction?.id === request.id
+                    && requestAction.action === 'reject'
+                "
+                :disabled="Boolean(requestAction)"
+                @click="rejectRequest(request)"
+              >
+                Decline
+              </UButton>
+            </div>
+            <span v-else class="request-status" :class="request.status">
+              {{ request.status }}
+            </span>
+          </article>
+        </div>
+        <LibraryEmptyState
+          v-else
+          :title="requestFilter === 'pending' ? 'No pending requests' : 'No requests here yet'"
+          description="New public game suggestions appear in this inbox."
         />
       </section>
       </Transition>

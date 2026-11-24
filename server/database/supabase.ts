@@ -22,6 +22,20 @@ export interface SupabaseGameRow {
   }>
 }
 
+export interface SupabaseGameRequestRow {
+  id: string
+  platform: 'steam' | 'roblox'
+  reference: string
+  external_id: string
+  roblox_id_type: 'place' | 'universe'
+  note: string | null
+  status: 'pending' | 'approved' | 'rejected'
+  review_note: string | null
+  approved_game_id: string | null
+  created_at: string
+  reviewed_at: string | null
+}
+
 let client: ReturnType<typeof createSupabaseClient> | undefined
 
 function createSupabaseClient() {

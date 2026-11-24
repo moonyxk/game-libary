@@ -68,6 +68,17 @@ atomic Supabase function, so concurrent requests cannot overwrite each other.
 Aggregated click totals and per-entry counts are available only through the
 protected `GET /api/admin/stats` endpoint.
 
+### Request and review games
+
+`app/pages/request/index.vue` accepts public Steam/Roblox references and an
+optional note. `POST /api/game-requests` validates supported provider URLs,
+checks existing games, enforces a process-local request limit, and stores
+pending suggestions in Supabase.
+
+The admin Requests workspace calls protected list/approve/reject endpoints.
+Approval fetches official metadata on the server and invokes a transaction that
+creates the game and marks the request approved together.
+
 Every card and detail page can copy or drag a stable `/launch/:id` bookmark.
 The server counts that navigation once and returns either a lightweight
 Steam/Roblox protocol launcher with a timed website fallback or an immediate

@@ -37,6 +37,21 @@ erDiagram
     uuid tag_id PK,FK
   }
 
+  GAMES ||--o{ GAME_REQUESTS : approves
+
+  GAME_REQUESTS {
+    uuid id PK
+    game_platform platform
+    text reference
+    varchar external_id
+    text roblox_id_type
+    text note
+    text status
+    text review_note
+    uuid approved_game_id FK
+    timestamptz created_at
+    timestamptz reviewed_at
+  }
 
 ```
 
@@ -92,6 +107,17 @@ same tag row from being linked to the same game twice.
 
 Removing a game deletes its join rows. It does not delete now-unused `tags`
 rows. Public tag listing is intentionally based on `game_tags`, so unused tags
+
+## Game requests
+
+`game_requests` stores public Steam/Roblox suggestions. A partial unique index
+allows only one pending request per platform and external ID. Approved and
+rejected requests remain as review history.
+
+The `approve_game_request(uuid, jsonb)` function locks the pending request,
+calls the existing atomic game/tag creation function, and marks the request as
+approved in the same transaction. Stale double approvals are rolled back rather
+than creating duplicate games. Public tag listing is intentionally based on `game_tags`, so unused tags
 do not appear.
 
 ## Indexes
@@ -158,6 +184,8 @@ Editor:
   existing `game_platform` enum)
 - `supabase/migrations/20261124000000_click_stats.sql` (adds click counters and
   the atomic increment function)
+- `supabase/migrations/20261124020000_game_requests.sql` (adds game requests and
+  transactional approval)
 
 The migration uses idempotent enum/table/index/function statements where
 appropriate. It is not a substitute for a future ordered migration framework:
