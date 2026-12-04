@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@nuxt/image": "^2.2.1",
-    "@nuxt/ui": "^4.13.0",
+    "@nuxt/ui": "^4.13.1",
     "@nuxtjs/color-mode": "^4.1.0",
     "@supabase/supabase-js": "^2.119.2",
     "nuxt": "4.7.0",
