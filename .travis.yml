@@ -1,0 +1,20 @@
+language: node_js
+
+node_js:
+  - "22"
+
+env:
+  global:
+    - CI=true
+    - NUXT_ADMIN_PASSWORD=ci-admin-password-not-for-production
+    - NUXT_APP_SECRET=ci-session-secret-not-for-production-2026
+
+install:
+  - corepack enable
+  - pnpm install --frozen-lockfile
+
+script:
+  - pnpm lint
+  - pnpm typecheck
+  - pnpm test
+  - pnpm build
